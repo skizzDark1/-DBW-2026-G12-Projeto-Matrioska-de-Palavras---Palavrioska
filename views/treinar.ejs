@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palavrioska - Treinar</title>
+
+    <link rel="stylesheet" href="/css/topbar.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Just+Me+Again+Down+Here&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/treinar.css">
+
+
+</head>
+<body data-tipo="singleplayer">
+<%- include('menu_bar') %>
+
+<div class="pagina">
+    <div class="topo-info">
+        <div class="pontuacao-topo">
+            A sua pontuação atual: <span id="pontuacao-atual">90</span> pts
+        </div>
+
+        <div class="tempo-topo">
+            <div class="tempo-icone">🕒</div>
+            <span id="tempo-atual">1:20</span>
+        </div>
+    </div>
+
+    <main>
+        <section class="painel-principal">
+            <aside class="coluna-botoes">
+                <button class="btn-treino btn-roxo" onclick="resetarPontuacao()">
+                    Resetar Pontuação
+                </button>
+
+                <button class="btn-treino btn-roxo" onclick="mudarPalavraAtual()">
+                    Mudar palavra atual
+                </button>
+
+                <button class="btn-treino btn-verde" onclick="iniciarTreino()">
+                    Ativar tempo
+                </button>
+            </aside>
+
+            <div class="zona-jogo">
+                <div class="titulo-centro">A sua palavra é</div>
+
+                <div class="caixa-palavra-principal">
+                    <div class="palavra-principal-box">
+                        <span id="palavra-principal">---</span>
+                    </div>
+                </div>
+
+                <div id="mensagem-jogo" class="mensagem-jogo"></div>
+                <div id="area" class="area-palavras"></div>
+            </div>
+        </section>
+
+        <section class="zona-input">
+            <label for="input">Digite as suas palavras:</label>
+            <input
+                    id="input"
+                    type="text"
+                    placeholder=""
+                    onkeydown="if(event.key === 'Enter') verificarPalavra()"
+            >
+        </section>
+
+        <div class="rodape-info">
+            <span class="icone-info">ⓘ</span>
+            <div>
+                O modo treinar não conta para as estatísticas do jogador<br>
+                <a href="/como-funciona">Como funciona a nossa Pontuação?</a>
+            </div>
+        </div>
+    </main>
+</div>
+<script src="/js/treinar.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/jogo.js"></script>
+<script src="/js/palavraAleatoria.js"></script>
+</body>
+</html>

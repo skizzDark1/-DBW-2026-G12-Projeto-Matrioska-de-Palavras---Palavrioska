@@ -1,0 +1,123 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #d2a8dc;
+    font-family: Inria Sans;
+    color: #111;
+    font-size: 18px;
+}
+
+.pagina {
+    max-width: 1040px;
+    margin: 18px auto 40px;
+    background: #ececec;
+    border-radius: 4px;
+    padding: 18px 22px 12px;
+}
+
+.titulo {
+    margin: 0 0 16px 8px;
+    font-size: 2.15rem;
+    font-weight: 800;
+    color: #111;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 22px;
+    align-items: start;
+}
+
+.card {
+    background: #eadfec;
+    border: 2px solid #9a4fcc;
+    border-radius: 22px;
+    padding: 16px 22px 18px;
+    min-height: 168px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+}
+
+
+
+.card.central {
+    max-width: 460px;
+    margin: -6px auto 0;
+    grid-column: 1 / -1;
+    min-height: 150px;
+    border-radius: 20px;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+
+.card h2 {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: #111;
+}
+
+.card p {
+    margin: 6px 0 0;
+    font-size: 1.3rem;
+    line-height: 1.6;
+    color: #1a1a1a;
+}
+
+.card p strong {
+    font-weight: 800;
+}
+
+.card p u {
+    text-underline-offset: 2px;
+}
+.card img{
+    scale:60%;
+}
+
+.rodape {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -6px;
+    padding-right: 6px;
+}
+
+.rodape a {
+    color: #666;
+    font-size: 0.92rem;
+    text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+    .logo {
+        font-size: 3.7rem;
+    }
+
+    .pagina {
+        margin: 18px 16px 24px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card.central {
+        grid-column: auto;
+        max-width: none;
+        margin: 0;
+    }
+
+    .titulo {
+        font-size: 1.8rem;
+    }
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palavrioska</title>
+    <link rel="stylesheet" href="/css/jogo_comp.css">
+    <link rel="stylesheet" href="/css/topbar.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Just+Me+Again+Down+Here&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body
+        data-codigo-sala="<%= codigoSala || '' %>"
+        data-jogador="<%= jogadorNome || (user && user.username) || 'Jogador' %>"
+        data-tipo="<%= tipo || 'singleplayer' %>">
+
+<%- include('menu_bar')%>
+
+<div id="popup-preparacao" class="popup-preparacao">
+    <div class="popup-preparacao-box">
+        <div class="popup-preparacao-inner">
+            <div class="popup-preparacao-titulo">PREPARA-TE!</div>
+            <div id="popup-countdown" class="popup-preparacao-count">3</div>
+        </div>
+    </div>
+</div>
+
+<div class="pagina">
+    <main class="game-layout <%= tipo === 'multiplayer' ? 'is-multiplayer' : 'is-singleplayer' %>">
+
+        <% if (tipo === "multiplayer") { %>
+            <aside class="sidebar-ranking">
+                <div id="placar"></div>
+            </aside>
+        <% } %>
+
+        <section class="game-column">
+            <section class="painel-jogo">
+                <div class="painel-topo">
+                    <div></div>
+                    <h2 class="titulo-centro">A palavra é</h2>
+                    <div class="timer-box">
+                        <div class="timer-icone">🕒</div>
+                        <span id="tempo-atual">1:20</span>
+                        <div class="stat">⭐ <span id="meus-pontos">0 pts</span></div>
+                        <div class="stat">🎯 <span id="ronda-atual">1</span>/<span id="total-rondas">3</span></div>
+                    </div>
+                </div>
+
+                <div class="caixa-palavra-principal">
+                    <div class="palavra-principal-box">
+                        <span id="palavra-principal">---</span>
+                    </div>
+                </div>
+
+                <div id="mensagem-jogo" class="mensagem-jogo"></div>
+                <div id="area" class="area-palavras"></div>
+            </section>
+
+            <section class="zona-input">
+                <label for="input">Digite as suas palavras:</label>
+                <input id="input" type="text" autocomplete="off" onkeydown="if(event.key === 'Enter') verificarPalavra() ">
+            </section>
+
+            <div class="acoes">
+                <button onclick="verificarPalavra()">Verificar Palavra</button>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<div id="popup-fim-jogo" class="popup-fim-jogo hidden">
+    <div class="popup-fim-jogo-box">
+        <h2>Fim do jogo!</h2>
+        <p id="popup-fim-texto"></p>
+
+        <div class="popup-fim-acoes">
+            <button onclick="window.location.href='/jogar'">Voltar</button>
+        </div>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/jogo.js"></script>
+<script src="/js/palavraAleatoria.js"></script>
+</body>
+</html>

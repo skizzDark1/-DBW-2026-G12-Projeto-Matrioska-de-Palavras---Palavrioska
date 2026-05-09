@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/topbar.css">
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/login.css" />
+  <title>Palavrioska - Login</title>
+
+</head>
+<body>
+<header class="topbar">
+  <h1 class="brand">
+    <a href="/Palavrioska">
+      <img src="/img/logo.png" alt="Palavrioska" style="cursor: pointer;">
+    </a>
+  </h1>
+
+  <nav class="nav">
+    <a href="/jogar">Jogar</a>
+    <a href="/treinar">Treinar</a>
+    <a href="/perfil">Perfil</a>
+    <a href="/configuracoes">Configurações</a>
+    <a href="/login">Login</a>
+  </nav>
+</header>
+<br>
+<br>
+<br>
+<main>
+  <div class="login-card">
+    <img class="avatar" src="/img/profile_vector.png" alt="Avatar">
+
+    <% if (error) { %>
+      <p style="color: red; margin-bottom: 15px; font-size: 1rem;"><%= error %></p>
+    <% } %>
+
+    <form action="/login" method="POST" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+      <div class="input-group">
+        <input type="text" name="username" placeholder="Nome do user" required />
+      </div>
+
+      <div class="input-group">
+        <input type="password" name="password" placeholder="Palavra-passe" required />
+      </div>
+
+      <button type="submit" class="submit-btn">Conecte-se</button>
+    </form>
+
+    <a href="/register" class="signup-link">Inscreva-se</a>
+    <br><br><br><br>
+  </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,297 @@
+const { palavraAleatoria } = require("./palavras");
+
+const salas = {};
+const DURACAO_RONDA = 90;
+
+async function criarSala(config = {}) {
+    return {
+        codigo: config.codigo || "",
+        privacidade: config.privacidade || "privada",
+        //modo: config.modo || "competitivo",
+        modo: "competitivo",
+        maxJogadores: Number(config.maxJogadores) || 6,
+        dificuldade: config.dificuldade || "aleatorio",
+
+        numeroRondas: Number(config.numeroRondas) || 3,
+        rondaAtual: 0,
+        jogoTerminado: false,
+
+        palavraPrincipal: (await palavraAleatoria()).toLowerCase(),
+        palavrasUsadas: [],
+        jogadores: [],
+        nomesJogadores: {},
+        pontuacoes: {},
+        tempoRestante: DURACAO_RONDA,
+        temporizador: null,
+        ativa: false
+    };
+}
+
+async function obterSala(codigoSala, config = null) {
+    if (!salas[codigoSala]) {
+        salas[codigoSala] = await criarSala({
+            codigo: codigoSala,
+            ...(config || {})
+        });
+    }
+
+    return salas[codigoSala];
+}
+
+function procurarSala(codigoSala) {
+    return salas[codigoSala] || null;
+}
+
+async function iniciarRonda(io, codigoSala) {
+    const sala = await obterSala(codigoSala);
+
+    if (sala.jogoTerminado) return;
+
+    if (sala.temporizador) {
+        clearInterval(sala.temporizador);
+        sala.temporizador = null;
+    }
+
+    sala.rondaAtual += 1;
+    sala.palavraPrincipal = (await palavraAleatoria()).toLowerCase();
+    sala.palavrasUsadas = [];
+    sala.tempoRestante = DURACAO_RONDA;
+    sala.ativa = false;
+
+    io.to(codigoSala).emit("nova_palavra", sala.palavraPrincipal);
+    io.to(codigoSala).emit("tempo_atualizado", sala.tempoRestante);
+    io.to(codigoSala).emit("estado_sala", salaPublica(sala));
+
+    // Espera 3 segundos antes de arrancar o tempo real
+    setTimeout(() => {
+        const salaAtual = salas[codigoSala];
+        if (!salaAtual || salaAtual.jogoTerminado) return;
+
+        salaAtual.ativa = true;
+        io.to(codigoSala).emit("estado_sala", salaPublica(salaAtual));
+
+        salaAtual.temporizador = setInterval(async () => {
+            const salaTempo = salas[codigoSala];
+            if (!salaTempo) return;
+
+            salaTempo.tempoRestante -= 1;
+            io.to(codigoSala).emit("tempo_atualizado", salaTempo.tempoRestante);
+
+            if (salaTempo.tempoRestante <= 0) {
+                clearInterval(salaTempo.temporizador);
+                salaTempo.temporizador = null;
+                salaTempo.ativa = false;
+
+                io.to(codigoSala).emit("ronda_terminada", salaPublica(salaTempo));
+
+                if (salaTempo.rondaAtual >= salaTempo.numeroRondas) {
+                    salaTempo.jogoTerminado = true;
+                    io.to(codigoSala).emit("jogo_terminado", salaPublica(salaTempo));
+                    return;
+                }
+
+                setTimeout(async () => {
+                    const salaSeguinte = salas[codigoSala];
+                    if (salaSeguinte && salaSeguinte.jogadores.length > 0) {
+                        await iniciarRonda(io, codigoSala);
+                    }
+                }, 3000);
+            }
+        }, 1000);
+    }, 3000);
+}
+
+async function entrarNaSala(io, socket, payload) {
+    const codigoSala = typeof payload === "string" ? payload : payload?.codigoSala;
+    const nomeJogador = payload?.nomeJogador || `Jogador-${socket.id.slice(0, 4)}`;
+
+    if (!codigoSala) return;
+
+    const sala = await obterSala(codigoSala);
+
+    if (!sala.jogadores.includes(socket.id) && sala.jogadores.length >= sala.maxJogadores) {
+        socket.emit("erro_sala", "Sala cheia");
+        return;
+    }
+
+    socket.join(codigoSala);
+    socket.codigoSala = codigoSala;
+
+    if (!sala.jogadores.includes(socket.id)) {
+        sala.jogadores.push(socket.id);
+    }
+
+    sala.nomesJogadores[socket.id] = nomeJogador;
+
+    if (sala.pontuacoes[socket.id] == null) {
+        sala.pontuacoes[socket.id] = 0;
+    }
+
+    if (!sala.temporizador && sala.rondaAtual === 0 && !sala.jogoTerminado) {
+        await iniciarRonda(io, codigoSala);
+    } else {
+        socket.emit("nova_palavra", sala.palavraPrincipal);
+        socket.emit("tempo_atualizado", sala.tempoRestante);
+        socket.emit("estado_sala", salaPublica(sala));
+    }
+
+    io.to(codigoSala).emit("estado_sala", salaPublica(sala));
+}
+
+async function pedirPalavra(io, socket) {
+    const codigoSala = socket.codigoSala;
+    if (!codigoSala) return;
+
+    const sala = salas[codigoSala];
+    if (!sala || sala.jogoTerminado) return;
+
+    await iniciarRonda(io, codigoSala);
+}
+
+async function verificarPalavra(io, socket, texto) {
+    const codigoSala = socket.codigoSala;
+    if (!codigoSala || !salas[codigoSala]) return;
+
+    const sala = salas[codigoSala];
+    if (!sala.ativa || sala.jogoTerminado) return;
+
+    const tentativa = (texto || "").trim().toLowerCase();
+
+    let valida = true;
+    let motivo = "";
+
+    if (!tentativa) {
+        valida = false;
+        motivo = "Palavra vazia";
+    } else if (sala.palavrasUsadas.includes(tentativa)) {
+        valida = false;
+        motivo = "Palavra repetida";
+    } else if (!podeFormarPalavra(tentativa, sala.palavraPrincipal)) {
+        valida = false;
+        motivo = "Não pode ser formada com a palavra principal";
+    }
+
+    if (sala.pontuacoes[socket.id] == null) {
+        sala.pontuacoes[socket.id] = 0;
+    }
+
+    if (valida) {
+        sala.palavrasUsadas.push(tentativa);
+        sala.pontuacoes[socket.id] += tentativa.length;
+    }
+
+    io.to(codigoSala).emit("resultado_verificacao", {
+        jogador: socket.id,
+        nomeJogador: sala.nomesJogadores[socket.id] || "Jogador",
+        palavraJogador: tentativa,
+        valida,
+        motivo,
+        pontuacoes: sala.pontuacoes,
+        palavrasUsadas: sala.palavrasUsadas
+    });
+
+    io.to(codigoSala).emit("estado_sala", salaPublica(sala));
+}
+
+function sairDaSala(io, socket) {
+    const codigoSala = socket.codigoSala;
+    if (!codigoSala || !salas[codigoSala]) return;
+
+    const sala = salas[codigoSala];
+
+    sala.jogadores = sala.jogadores.filter(id => id !== socket.id);
+    delete sala.pontuacoes[socket.id];
+    delete sala.nomesJogadores[socket.id];
+
+    if (sala.jogadores.length === 0) {
+        if (sala.temporizador) {
+            clearInterval(sala.temporizador);
+        }
+        delete salas[codigoSala];
+    } else {
+        io.to(codigoSala).emit("estado_sala", salaPublica(sala));
+    }
+}
+
+function encontrarSalaDisponivel(filtros = {}) {
+    const {
+        privacidade = "publica",
+        modo = null,
+        dificuldade = null
+    } = filtros;
+
+    for (const codigoSala of Object.keys(salas)) {
+        const sala = salas[codigoSala];
+        if (!sala) continue;
+
+        const cheia = sala.jogadores.length >= sala.maxJogadores;
+        if (cheia) continue;
+
+        if (sala.jogoTerminado) continue;
+        if (privacidade && sala.privacidade !== privacidade) continue;
+        if (modo && sala.modo !== modo) continue;
+        if (dificuldade && dificuldade !== "aleatorio" && sala.dificuldade !== dificuldade) continue;
+
+        return sala;
+    }
+
+    return null;
+}
+
+function podeFormarPalavra(tentativa, principal) {
+    const letras = principal.split("");
+
+    for (const letra of tentativa) {
+        const i = letras.indexOf(letra);
+
+        if (i === -1) return false;
+
+        letras.splice(i, 1);
+    }
+
+    return true;
+}
+
+function podeFormarPalavraClassico(palavra, palavraPrincipal) {
+    const letrasPermitidas = new Set(palavraPrincipal.split(""));
+
+    for (const letra of palavra) {
+        if (!letrasPermitidas.has(letra)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function salaPublica(sala) {
+    return {
+        codigo: sala.codigo,
+        privacidade: sala.privacidade,
+        modo: sala.modo,
+        maxJogadores: sala.maxJogadores,
+        dificuldade: sala.dificuldade,
+
+        numeroRondas: sala.numeroRondas,
+        rondaAtual: sala.rondaAtual,
+        jogoTerminado: sala.jogoTerminado,
+
+        palavraPrincipal: sala.palavraPrincipal,
+        palavrasUsadas: sala.palavrasUsadas,
+        jogadores: sala.jogadores,
+        nomesJogadores: sala.nomesJogadores,
+        pontuacoes: sala.pontuacoes,
+        tempoRestante: sala.tempoRestante,
+        ativa: sala.ativa
+    };
+}
+
+module.exports = {
+    entrarNaSala,
+    pedirPalavra,
+    verificarPalavra,
+    sairDaSala,
+    obterSala,
+    procurarSala,
+    encontrarSalaDisponivel
+};

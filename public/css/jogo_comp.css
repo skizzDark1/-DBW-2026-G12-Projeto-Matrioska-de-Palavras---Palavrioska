@@ -1,0 +1,353 @@
+body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: #ddb5e6;
+}
+
+.pagina {
+    max-width: 1280px;
+    margin: 40px auto;
+    padding: 0 24px;
+}
+.popup-fim-jogo {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+}
+
+.popup-fim-jogo.hidden {
+    display: none;
+}
+
+.popup-fim-jogo-box {
+    width: min(88vw, 520px);
+    background: #a665d3;
+    border-radius: 28px;
+    padding: 34px 30px;
+    text-align: center;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.popup-fim-jogo-box h2 {
+    margin: 0 0 14px;
+    color: white;
+    font-size: 40px;
+    font-weight: 700;
+}
+
+.popup-fim-jogo-box p {
+    margin: 0 0 24px;
+    color: white;
+    font-size: 24px;
+    line-height: 1.4;
+}
+
+.popup-fim-acoes button {
+    border: none;
+    border-radius: 10px;
+    background: #3e553b;
+    color: white;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 12px 22px;
+    cursor: pointer;
+}
+.game-layout {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+}
+.popup-preparacao {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+}
+
+.popup-preparacao.hidden {
+    display: none;
+}
+
+.popup-preparacao-box {
+    width: min(78vw, 640px);
+    background: #914fc0;
+    border-radius: 34px;
+    padding: 30px 38px;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+}
+
+.popup-preparacao-inner {
+    background: #a665d3;
+    border-radius: 76px;
+    min-height: 290px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    text-align: center;
+    padding: 28px 24px;
+}
+
+.popup-preparacao-titulo {
+    color: #fff;
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(34px, 5vw, 62px);
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+.popup-preparacao-count {
+    color: #fff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(56px, 8vw, 92px);
+    font-weight: 400;
+    line-height: 1;
+}
+
+body.jogo-bloqueado .zona-input input,
+body.jogo-bloqueado .acoes button {
+    pointer-events: none;
+    opacity: 0.65;
+}
+
+.sidebar-ranking {
+    min-width: 375px;
+    min-height: 520px;
+    background: #ececec;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.08);
+    padding: 26px 28px;
+    margin-left: -225px;
+}
+
+.game-column {
+    flex: 1;
+}
+
+.painel-jogo {
+    position: relative;
+    min-height: 520px;
+    background: #ececec;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.08);
+    padding: 28px 34px 34px;
+    width: 1200px;
+}
+
+.painel-topo {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.titulo-centro {
+    margin: 0;
+    font-size: 36px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.timer-box {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 38px;
+    font-weight: 700;
+    color: #000;
+}
+
+.timer-icone {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #f6b61b;
+    border: 5px solid #1f5fe0;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.caixa-palavra-principal {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.palavra-principal-box {
+    min-width: 360px;
+    padding: 18px 38px;
+    background: #b884d5;
+    border-radius: 4px;
+    text-align: center;
+}
+.palavra{
+    font-family:"Just Me Again Down Here", cursive;
+}
+
+#palavra-principal {
+    font-size: 48px;
+    font-weight: 500;
+    color: #000;
+}
+
+.mensagem-jogo {
+    min-height: 28px;
+    text-align: center;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.area-palavras {
+    position: relative;
+    min-height: 250px;
+}
+
+.zona-input {
+    margin-top: 18px;
+}
+
+.zona-input label {
+    display: block;
+    font-size: 24px;
+    margin: 0 0 10px 14px;
+}
+
+.zona-input input {
+    width: 100%;
+    height: 86px;
+    border: none;
+    border-radius: 6px;
+    background: #ececec;
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.08);
+    font-size: 28px;
+    padding: 0 18px;
+    box-sizing: border-box;
+}
+
+.acoes {
+    margin-top: 16px;
+    display: flex;
+    justify-content: center;
+}
+
+.acoes button {
+    border: none;
+    border-radius: 10px;
+    background: #8a4cb8;
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 14px 22px;
+    cursor: pointer;
+}
+
+.sidebar-ranking {
+    width: 260px;
+    min-height: 515px;
+    background: #ececec;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
+    padding: 28px 26px;
+}
+
+#placar {
+    width: 100%;
+}
+
+#placar h3 {
+    display: none;
+}
+
+.ranking-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+    margin-top: 8px;
+}
+
+.ranking-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.ranking-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+}
+
+.ranking-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ranking-nome {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.05;
+}
+
+.ranking-pontos {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.ranking-item.eu .ranking-nome,
+.ranking-item.eu .ranking-pontos {
+    color: #8b4bbb;
+}
+
+.ranking-item.jogador-2 .ranking-nome,
+.ranking-item.jogador-2 .ranking-pontos {
+    color: #e4b300;
+}
+
+.ranking-item.jogador-3 .ranking-nome,
+.ranking-item.jogador-3 .ranking-pontos {
+    color: #4c9b53;
+}
+
+.ranking-item.jogador-4 .ranking-nome,
+.ranking-item.jogador-4 .ranking-pontos {
+    color: #3d57d8;
+}
+
+.ranking-item.jogador-5 .ranking-nome,
+.ranking-item.jogador-5 .ranking-pontos {
+    color: #d94aa7;
+}
+
+.ranking-item.jogador-6 .ranking-nome,
+.ranking-item.jogador-6 .ranking-pontos {
+    color: #df2b2b;
+}
+.palavra-bolha {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+    min-height: 74px;
+    padding: 16px 26px;
+    border-radius: 999px;
+    background: transparent;
+    border: 4px solid #4b9d54;
+    font-family: "Just Me Again Down Here", cursive;
+    font-size: 46px;
+    color: #000;
+    box-sizing: border-box;
+}

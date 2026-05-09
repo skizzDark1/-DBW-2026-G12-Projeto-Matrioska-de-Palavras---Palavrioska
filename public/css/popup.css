@@ -1,0 +1,274 @@
+.popup{
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Poppins", sans-serif;
+        background: #a789ae;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 4px solid #1593ff;
+    }
+
+    .fundo {
+        position: relative;
+        width: 100%;
+        max-width: 980px;
+        height: 640px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sombra-lateral {
+        position: absolute;
+        width: 92%;
+        height: 92%;
+        background: rgba(114, 90, 123, 0.35);
+        border-radius: 4px;
+        top: 34px;
+        left: 10px;
+        z-index: 0;
+    }
+
+    .modal-externo {
+        position: relative;
+        z-index: 1;
+        width: 86%;
+        max-width: 850px;
+        background: #b171c1;
+        border-radius: 2px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        padding: 24px 28px 28px;
+    }
+
+    .modal-interno {
+        background: #c287d2;
+        border-radius: 10px;
+        min-height: 620px;
+        padding: 26px 38px 30px;
+        position: relative;
+    }
+
+    .fechar {
+        position: absolute;
+        top: 18px;
+        right: 28px;
+        text-decoration: none;
+        font-size: 4rem;
+        line-height: 1;
+        color: #8f49b8;
+        font-weight: 300;
+    }
+
+    h1 {
+        margin: 0 0 28px;
+        font-size: 3.25rem;
+        line-height: 1;
+        font-weight: 800;
+        color: #000;
+        text-transform: uppercase;
+    }
+
+    .grupo {
+        margin-bottom: 26px;
+    }
+
+    .segmented {
+        display: inline-flex;
+        align-items: center;
+        background: #9a61a7;
+        border-radius: 14px;
+        padding: 0;
+        box-shadow: 0 4px 10px rgba(111, 63, 127, 0.35);
+        overflow: hidden;
+    }
+
+    .segmented input {
+        display: none;
+    }
+
+    .segmented label {
+        min-width: 200px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 28px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 700;
+        color: #111;
+        background: transparent;
+        transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .segmented input:checked + label {
+        background: #c974cf;
+        border-radius: 14px;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    }
+
+    .secao {
+        margin-top: 18px;
+        margin-bottom: 28px;
+    }
+
+    .secao h2 {
+        margin: 0 0 18px;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #111;
+    }
+
+    .campo-select {
+        position: relative;
+        width: 155px;
+    }
+
+    .campo-select select {
+        width: 100%;
+        height: 44px;
+        border: none;
+        outline: none;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        border-radius: 10px;
+        background: #9a61a7;
+        color: #e9e9e9;
+        font-size: 1.05rem;
+        font-weight: 700;
+        padding: 0 42px 0 56px;
+        box-shadow: 0 4px 10px rgba(111, 63, 127, 0.35);
+    }
+
+    .campo-select::before {
+        content: "▽";
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-56%);
+        font-size: 1.2rem;
+        color: #433a45;
+        pointer-events: none;
+        font-weight: 700;
+    }
+
+    .campo-select.largo {
+        width: 210px;
+    }
+
+    .acoes {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        margin-top: 30px;
+    }
+
+    .btn-criar {
+        min-width: 200px;
+        height: 50px;
+        border: 1.5px solid #2d1934;
+        border-radius: 18px;
+        background: #9469a1;
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+
+    @media (max-width: 900px) {
+        .fundo {
+            height: auto;
+            padding: 20px;
+        }
+
+        .modal-externo {
+            width: 100%;
+        }
+
+        .modal-interno {
+            min-height: auto;
+            padding: 24px;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            padding-right: 56px;
+        }
+
+        .segmented {
+            width: 100%;
+            max-width: 330px;
+        }
+
+        .segmented label {
+            min-width: 0;
+            flex: 1;
+            padding: 0 16px;
+        }
+    }}
+.pop-encontrar {
+    .popup-erro {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+
+    .popup-erro.hidden {
+        display: none;
+    }
+
+    .popup-box {
+        position: relative;
+        z-index: 1;
+        width: 350px;
+        margin: 120px auto;
+        text-align: center;
+        background: #c287d2;
+        padding: 30px;
+        border-radius: 10px;
+    }
+
+    .popup-box h2 {
+        margin: 0 0 10px;
+        font-size: 28px;
+    }
+
+    .popup-box p {
+        margin-bottom: 20px;
+        font-size: 18px;
+    }
+
+    .popup-box button {
+        background: #8a4cb8;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .popup-box .fechar {
+        position: absolute;
+        top: 18px;
+        right: 28px;
+        text-decoration: none;
+        font-size: 4rem;
+        line-height: 1;
+        color: #8f49b8;
+        font-weight: 300;
+
+    }
+
+}

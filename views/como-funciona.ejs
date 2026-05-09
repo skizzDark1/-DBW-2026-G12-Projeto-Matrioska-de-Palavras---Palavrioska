@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palavrioska - Pontuação</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="/css/topbar.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inria+Sans:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/como-funciona.css">
+</head>
+<%- include('menu_bar')%>
+<body>
+
+<main class="pagina">
+    <h2 class="titulo">Como funciona a Pontuação do jogo?</h2>
+
+    <section class="grid">
+        <article class="card">
+            <div class="card-header">
+                <img src="/img/Component.png" class="icone-img estrela">
+                <h2>Pontuação</h2>
+            </div>
+            <p>
+                Cada palavra nova descoberta com o
+                mínimo de <strong>3 letras</strong> conta como <u>40 pontos</u>.
+            </p>
+        </article>
+
+        <article class="card">
+            <div class="card-header">
+                <img src="/img/mingcute_plus-fill.png" class="icone-img">
+                <h2>Letras adicionais</h2>
+            </div>
+            <p>
+                Cada letra adicional tem <strong>mais 10 pontos</strong>.
+            </p>
+        </article>
+
+        <article class="card destacado">
+            <div class="card-header">
+                <img src="/img/fa7-solid_arrows-rotate.png" class="icone-img">
+                <h2>Sem repetição de palavras</h2>
+            </div>
+            <p>
+                Apenas é permitido usar a palavra
+                <strong>uma única vez</strong>.
+            </p>
+        </article>
+
+        <article class="card">
+            <div class="card-header">
+                <img src="/img/twemoji_books.png" class="icone-img">
+                <h2>Formação de Palavras</h2>
+            </div>
+            <p>
+                As letras podem estar em sequência
+                direta ou indireta.
+            </p>
+        </article>
+
+        <article class="card central">
+            <div class="card-header">
+                <img src="/img/mdi_notebook.png" class="icone-img">
+                <h2>Singular e plural</h2>
+            </div>
+            <p>
+                Palavras plurais e singulares contam como uma.
+            </p>
+        </article>
+    </section>
+
+    <div class="rodape">
+        <a href="/treinar">Voltar atrás</a>
+    </div>
+</main>
+</body>
+</html>

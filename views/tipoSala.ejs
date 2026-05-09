@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palavrioska</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Just+Me+Again+Down+Here&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/topbar.css">
+    <link rel="stylesheet" href="/css/tipoSala.css">
+    <link rel="stylesheet" href="/css/popup.css">
+</head>
+<body>
+<%- include('menu_bar')%>
+
+<main class="pagina">
+    <section class="painel">
+        <div class="cards">
+            <a href="/encontrar-sala" class="card-opcao">
+                <div class="icone" aria-hidden="true">
+                    <svg viewBox="0 0 120 90">
+                        <circle cx="60" cy="28" r="16"></circle>
+                        <circle cx="28" cy="36" r="12"></circle>
+                        <circle cx="92" cy="38" r="12"></circle>
+                        <path d="M60 46c-18 0-28 11-28 26v4h56v-4c0-15-10-26-28-26z"></path>
+                        <path d="M28 50c-12 0-19 8-19 19v7h17c0-13 3-20 9-26a26 26 0 0 0-7 0z"></path>
+                        <path d="M92 52a26 26 0 0 0-7 0c6 6 9 13 9 24h17v-5c0-11-7-19-19-19z"></path>
+                    </svg>
+                </div>
+                <div class="titulo-card">Encontrar Sala</div>
+            </a>
+
+            <div class="card-opcao" onclick="abrirModal()">
+                <div class="icone" aria-hidden="true">
+                    <svg viewBox="0 0 120 90">
+                        <rect x="8" y="33" width="16" height="44" rx="3"></rect>
+                        <rect x="-6" y="47" width="44" height="16" rx="3"></rect>
+
+                        <circle cx="72" cy="35" r="14"></circle>
+                        <circle cx="103" cy="43" r="11"></circle>
+
+                        <path d="M72 49c-15 0-24 10-24 23v4h48v-4c0-13-9-23-24-23z"></path>
+                        <path d="M103 56c-4 0-7 1-10 3 4 4 6 10 6 17h17v-2c0-11-5-18-13-18z"></path>
+                    </svg>
+                </div>
+                <div class="titulo-card">Criar Sala</div>
+            </div>
+
+
+            <div onclick="abrirPopupPrivado()" class="card-opcao">
+                <div class="icone" aria-hidden="true">
+                    <svg viewBox="0 0 120 90">
+                        <circle cx="60" cy="30" r="16"></circle>
+                        <path d="M60 48c-20 0-31 12-31 27v3h62v-3c0-15-11-27-31-27z"></path>
+                    </svg>
+                </div>
+                <div class="titulo-card">Sala Privada</div>
+            </div>
+        </div>
+
+        <a href="/como-funciona" class="ajuda">Como funciona o jogo?</a>
+    </section>
+</main>
+<div class="popup">
+<div id="modal-criar" class="modal hidden">
+    <div class="overlay" onclick="fecharModal()"></div>
+
+    <div class="modal-content">
+        <span class="fechar" onclick="fecharModal()">×</span>
+
+        <h1>Criar Nova Sala</h1>
+
+        <form action="/criar-sala" method="POST">
+            <div class="grupo">
+                <div class="segmented">
+                    <input type="radio" name="privacidade" id="privada" value="privada" checked>
+                    <label for="privada">Privada</label>
+
+                    <input type="radio" name="privacidade" id="publica" value="publica">
+                    <label for="publica">Pública</label>
+                </div>
+            </div>
+
+            <div class="grupo">
+                <div class="segmented">
+                    <input type="radio" name="modo" id="competitivo" value="competitivo" checked>
+                    <label for="competitivo">Competitivo</label>
+
+                    <input type="radio" name="modo" id="classico" value="classico">
+                    <label for="classico">Clássico</label>
+                </div>
+            </div>
+
+            <div class="secao">
+                <h2>Número máximo de Jogadores</h2>
+                <div class="campo-select">
+                    <select name="maxJogadores">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6" selected>6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                    </select>
+                </div>
+            </div>
+            <div class="secao">
+                <h2>Número de Rondas</h2>
+                <div class="campo-select">
+                    <select name="numeroRondas">
+                        <option value="1">1</option>
+                        <option value="3" selected>3</option>
+                        <option value="5">5</option>
+                        <option value="7">7</option>
+                    </select>
+                </div>
+            </div>
+
+
+            <div class="secao">
+                <h2>Dificuldade</h2>
+                <div class="campo-select largo">
+                    <select name="dificuldade">
+                        <option value="aleatorio" selected>Aleatório</option>
+                        <option value="facil">Fácil</option>
+                        <option value="medio">Médio</option>
+                        <option value="dificil">Difícil</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="acoes">
+                <button type="submit" class="btn-criar">Criar</button>
+            </div>
+        </form>
+    </div>
+</div></div>
+
+<div class="pop-encontrar"><div id="popup-erro" class="popup-erro hidden">
+    <div class="popup-box">
+        <span class="fechar" onclick="fecharPopupErro()">×</span>
+        <h2>Ops!</h2>
+        <p id="popup-mensagem"></p>
+        <button onclick="fecharPopupErro()">OK</button>
+    </div>
+    </div><div/>
+<div class="pop-encontrar"><div id="popup-privado" class="popup-erro hidden">
+        <div class="popup-box">
+            <span class="fechar" onclick="fecharPopupPrivado()">×</span>
+            <h2>Sala Privada</h2>
+            <p>Insere o código da sala.</p>
+
+            <form id="form-sala-privada" action="/sala-privada" method="POST">
+                <input
+                        id="input-codigo-sala"
+                        type="text"
+                        name="codigoSala"
+                        placeholder="Código da sala"
+                        maxlength="12"
+                        autocomplete="off"
+                        required
+                        style="width: 100%; height: 46px; border: none; border-radius: 10px; padding: 0 14px; margin-bottom: 18px;"
+                >
+                <button type="submit">Entrar</button>
+            </form>
+        </div></div>
+</div>
+
+</body>
+</html>
+
+    <script src="/js/popupsTipoSala.js"></script>
+

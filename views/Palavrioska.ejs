@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="css/Palavrioska.css">
+  <link rel="stylesheet" href="css/topbar.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <title>Palavrioska</title>
+  </head>
+<body>
+  <%- include('menu_bar') %>
+
+      <main class="content">
+        <section class="hero">
+          <article class="hero-copy">
+            <span class="eyebrow">Jogo de palavras</span>
+
+            <h2>Descobre palavras escondidas dentro de outras palavras.</h2>
+
+            <p>
+              Bem-vindo à <strong>Palavrioska</strong>, um jogo onde o desafio é
+              encontrar o maior número possível de palavras diferentes a partir de
+              uma palavra principal. Quanto mais criativo fores e quanto maiores
+              forem as palavras mais pontos ganhas.
+            </p>
+
+            <div class="hero-actions">
+              <a class="cta" href="/jogar">Começar a jogar</a>
+              <a class="cta-secondary" href="/treinar">Treinar primeiro</a>
+            </div>
+          </article>
+
+          <section class="hero-art" aria-label="Palavras em destaque">
+            <div class="grid-doodles"></div>
+            <div class="word piolho">Piolho</div>
+            <div class="word solidariedade">Solidariedade</div>
+            <div class="word comunidade">Comunidade</div>
+            <div class="word passageiro">Passageiro</div>
+          </section>
+        </section>
+
+        <section class="section-grid">
+          <article class="score-panel">
+            <h3 class="score-title">Pontuação máxima? <span class="highlight">10/10</span></h3>
+            <p class="score-sub">
+              Os melhores jogadores destacam-se pela rapidez, pela quantidade e
+              pelo tamanho das palavras encontradas.
+            </p>
+
+            <div class="judges" aria-label="Pontuação máxima">
+              <div class="judge one">
+                <div class="score">10</div>
+                <div class="head"></div>
+                <div class="body"></div>
+              </div>
+              <div class="judge two">
+                <div class="score">10</div>
+                <div class="head"></div>
+                <div class="body"></div>
+              </div>
+              <div class="judge three">
+                <div class="score">10</div>
+                <div class="head"></div>
+                <div class="body"></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="bottom-panel">
+            <h3>Quem encontrar <span class="highlight">mais palavras</span> e <span class="highlight">palavras maiores</span> ganha.</h3>
+            <p>
+              Mantém o olhar atento, experimenta combinações diferentes e supera os
+              teus amigos. A graça da Palavrioska está em descobrir o que parecia
+              escondido à primeira vista.
+            </p>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

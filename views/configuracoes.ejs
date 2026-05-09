@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - Palavrioska</title>
+
+    <link rel="stylesheet" href="/css/topbar.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/config.css">
+</head>
+<body>
+<%- include('menu_bar') %>
+
+<div class="pagina">
+
+    <div id="pagina-config" class="painel">
+        <div class="secao">
+            <h2>· Configurações do jogo</h2>
+
+            <div class="linha">
+                <input type="checkbox" id="musicaJogo" name="musicaJogo" <%= configuracoes?.musicaJogo ? 'checked' : '' %>>
+                <label for="musicaJogo">Música do Jogo</label>
+            </div>
+
+            <div class="linha">
+                <input type="checkbox" id="corFavoritaAtiva" name="corFavoritaAtiva" <%= configuracoes?.corFavoritaAtiva ? 'checked' : '' %>>
+                <label for="corFavoritaAtiva">Cor Favorita</label>
+
+                <label for="corFavorita" class="cor-preview" id="previewCor"></label>
+                <input
+                        class="color-input-hidden"
+                        type="color"
+                        id="corFavorita"
+                        name="corFavorita"
+                        value="<%= configuracoes?.corFavorita || '#f5ec31' %>"
+                >
+            </div>
+
+            <div class="linha">
+                <input type="checkbox" id="entradaSalasPrivadas" name="entradaSalasPrivadas" <%= configuracoes?.entradaSalasPrivadas ? 'checked' : '' %>>
+                <label for="entradaSalasPrivadas">Entrada em salas privadas</label>
+            </div>
+        </div>
+
+        <div class="secao">
+            <h2>· Privacidade</h2>
+
+            <div class="linha">
+                <input type="checkbox" id="perfilPublico" name="perfilPublico" <%= configuracoes?.perfilPublico ? 'checked' : '' %>>
+                <label for="perfilPublico">Perfil público</label>
+            </div>
+
+            <div class="linha">
+                <input type="checkbox" id="permitirMultijogador" name="permitirMultijogador" <%= configuracoes?.permitirMultijogador ? 'checked' : '' %>>
+                <label for="permitirMultijogador">Permitir jogo Multijogador</label>
+            </div>
+
+            <div class="linha">
+                <input type="checkbox" id="mostrarEstatisticas" name="mostrarEstatisticas" <%= configuracoes?.mostrarEstatisticas ? 'checked' : '' %>>
+                <label for="mostrarEstatisticas">Mostrar estatísticas publicamente</label>
+            </div>
+        </div>
+
+        <div class="secao">
+            <h2>· Conta</h2>
+
+            <div class="botoes">
+                <button type="button" onclick="abrirEliminar()" class="btn btn-vermelho">
+                    Eliminar Conta
+                </button>
+
+                <button type="button" onclick="abrirCredenciais()" class="btn btn-verde">
+                    Alterar credenciais
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pagina-credenciais" class="painel hidden">
+        <h2>Alterar credenciais da Conta</h2>
+
+        <form action="/configuracoes" method="POST" class="form-credenciais">
+            <input type="email" name="emailAtual" placeholder="Antigo email">
+
+            <input type="email" name="novoEmail" placeholder="Novo email">
+
+            <input type="text" name="novoUsername" placeholder="Novo Username">
+            <div class="ajuda">ⓘ Apenas pode mudar de username a cada 30 dias.</div>
+
+            <input type="password" name="passwordAtual" placeholder="Antiga palavra-passe">
+
+            <input type="password" name="novaPassword" placeholder="Nova palavra-passe">
+
+            <div class="acoes">
+                <button type="submit" class="btn btn-verde">Alterar credenciais</button>
+                <button type="button" onclick="voltarConfig()" class="voltar">Voltar atrás</button>
+            </div>
+        </form>
+    </div>
+
+
+<div id="pagina-eliminar" class="painel hidden">
+    <div style="text-align: center; margin-top: 40px;">
+
+        <div style="font-size: 120px; color: #7b4aa8;"> <img class="avatar" src="/img/profile_vector.png" alt="Avatar">
+        </div>
+
+        <h2 style="margin-top: 20px; text-decoration: none;">
+            Tem a certeza que deseja<br>
+            <span style="color: red;">eliminar</span> a sua conta de Palavrioska?
+        </h2>
+
+        <p style="font-size: 22px; margin-top: 20px;">
+            Esta decisão será irreversível<br>
+            se desejar continuar.
+        </p>
+
+        <div style="margin-top: 40px; display: flex; justify-content: center; gap: 20px;">
+
+            <button class="btn btn-verde" onclick="voltarConfig()">
+                Não, quero voltar!
+            </button>
+
+            <form action="/configuracoes" method="POST">
+                <button class="btn" style="background:#b8a6a6; color:white;">
+                    Sim, tenho a certeza.
+                </button>
+            </form>
+
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+    const colorInput = document.getElementById("corFavorita");
+    const previewCor = document.getElementById("previewCor");
+    function abrirEliminar() {
+        document.getElementById("pagina-config").classList.add("hidden");
+        document.getElementById("pagina-credenciais").classList.add("hidden");
+        document.getElementById("pagina-eliminar").classList.remove("hidden");
+    }
+    function atualizarPreviewCor() {
+        if (!colorInput || !previewCor) return;
+        previewCor.style.background = colorInput.value;
+    }
+
+    if (previewCor) {
+        previewCor.addEventListener("click", () => {
+            colorInput.click();
+        });
+    }
+
+    if (colorInput) {
+        colorInput.addEventListener("input", atualizarPreviewCor);
+        atualizarPreviewCor();
+    }
+
+    function abrirCredenciais() {
+        document.getElementById("pagina-config").classList.add("hidden");
+        document.getElementById("pagina-credenciais").classList.remove("hidden");
+    }
+
+    function voltarConfig() {
+        document.getElementById("pagina-eliminar").classList.add("hidden");
+        document.getElementById("pagina-credenciais").classList.add("hidden");
+        document.getElementById("pagina-config").classList.remove("hidden");
+
+        window.scrollTo({ top: 0, behavior: "instant" });
+    }
+</script>
+</body>
+</html>

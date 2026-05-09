@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Palavrioska - Modo de Jogo</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inria+Sans:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/topbar.css">
+    <link rel="stylesheet" href="/css/gamemode.css">
+    <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+</head>
+<body>
+
+<%- include('menu_bar') %>
+<div class="page">
+    <main class="card">
+        <h1 class="title">Escolha o modo de jogo</h1>
+
+        <section class="modes">
+            <div class="mode-card">
+                <div class="icon-wrap">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <a href="/jogar/<%= tipo %>/competitivo" class="mode-btn">
+                    Competitivo
+                </a>
+            </div>
+
+            <div class="mode-card">
+                <div class="icon-wrap">
+                    <i class="fa-solid fa-gamepad"></i>
+                </div>
+                <a href="/jogar/<%= tipo %>/classico" class="mode-btn">
+                    Clássico
+                </a>
+            </div>
+        </section>
+
+        <a href="/como-funciona" class="help-link">Como funciona o jogo?</a>
+    </main>
+</div>
+</body>
+</html>
