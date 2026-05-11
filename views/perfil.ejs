@@ -17,7 +17,11 @@
 
         <aside class="profile-side-card">
             <div class="profile-avatar-wrap">
-                <img src="<%= user.avatar %>" alt="Avatar do utilizador" class="profile-avatar" />
+                <img
+                        src="<%= user.avatar || '/img/profile_vector.png' %>"
+                        alt="Avatar do utilizador"
+                        class="profile-avatar"
+                />
                 <button class="edit-avatar-btn" type="button">✎</button>
             </div>
 
@@ -26,9 +30,11 @@
             <p class="joined-label">Aderiu em</p>
             <p class="joined-date"><%= user.joinedAt %></p>
 
-            <a href="/perfil/amigos" ><button class="friends-btn" type="button">
-                Amigos
-                </button></a>
+            <a href="/perfil/amigos">
+                <button class="friends-btn" type="button">
+                    Amigos
+                </button>
+            </a>
         </aside>
 
         <section class="profile-main-card">
@@ -37,17 +43,17 @@
             <div class="stats-top-grid">
                 <article class="mini-stat-card">
                     <span class="mini-stat-label">Pontuação</span>
-                    <strong class="mini-stat-value"><%= user.score %></strong>
+                    <strong class="mini-stat-value"><%= user.score || 0 %></strong>
                 </article>
 
                 <article class="mini-stat-card">
                     <span class="mini-stat-label">Jogos jogados</span>
-                    <strong class="mini-stat-value"><%= user.gamesPlayed %></strong>
+                    <strong class="mini-stat-value"><%= user.gamesPlayed || 0 %></strong>
                 </article>
 
                 <article class="mini-stat-card">
                     <span class="mini-stat-label">Tempo de jogo</span>
-                    <strong class="mini-stat-value"><%= user.playTimeFormatted %></strong>
+                    <strong class="mini-stat-value"><%= user.playTimeFormatted || '0h 0m' %></strong>
                 </article>
             </div>
 
@@ -73,33 +79,58 @@
 
             <div class="extra-stats-grid">
                 <article class="extra-card">
+                    <span class="extra-card-label">Respostas certas</span>
+                    <strong class="extra-card-value"><%= user.correctAnswers || 0 %></strong>
+                </article>
+
+                <article class="extra-card">
+                    <span class="extra-card-label">Respostas erradas</span>
+                    <strong class="extra-card-value"><%= user.wrongAnswers || 0 %></strong>
+                </article>
+
+                <article class="extra-card">
+                    <span class="extra-card-label">Precisão</span>
+                    <strong class="extra-card-value"><%= user.accuracy || 0 %>%</strong>
+                </article>
+
+                <article class="extra-card">
+                    <span class="extra-card-label">Taxa de erro</span>
+                    <strong class="extra-card-value"><%= user.errorRate || 0 %>%</strong>
+                </article>
+
+                <article class="extra-card">
                     <span class="extra-card-label">Melhor streak</span>
-                    <strong class="extra-card-value"><%= user.bestStreak %></strong>
+                    <strong class="extra-card-value"><%= user.bestStreak || 0 %></strong>
                 </article>
 
                 <article class="extra-card">
                     <span class="extra-card-label">Média por jogo</span>
-                    <strong class="extra-card-value"><%= user.avgCorrectPerGame %></strong>
+                    <strong class="extra-card-value"><%= user.avgCorrectPerGame || 0 %></strong>
                 </article>
 
                 <article class="extra-card">
                     <span class="extra-card-label">Tempo médio</span>
-                    <strong class="extra-card-value"><%= user.avgTimePerGame %> min</strong>
+                    <strong class="extra-card-value"><%= user.avgTimePerGame || 0 %> min</strong>
+                </article>
+
+                <article class="extra-card">
+                    <span class="extra-card-label">Amigos</span>
+                    <strong class="extra-card-value"><%= user.friendsCount || 0 %></strong>
                 </article>
 
                 <article class="extra-card">
                     <span class="extra-card-label">Ranking</span>
-                    <strong class="extra-card-value">#<%= user.ranking %></strong>
+                    <strong class="extra-card-value">#<%= user.ranking || '-' %></strong>
                 </article>
 
                 <article class="extra-card">
                     <span class="extra-card-label">Nível</span>
-                    <strong class="extra-card-value"><%= user.level %></strong>
+                    <strong class="extra-card-value"><%= user.level || 1 %></strong>
                 </article>
 
                 <article class="extra-card">
                     <span class="extra-card-label">Último jogo</span>
-                    <strong class="extra-card-value"><%= user.lastPlayed %></strong>
+                    <strong class="extra-card-value"><%= user.lastPlayed || 'Nunca' %></strong>
                 </article>
             </div>
         </section>
@@ -108,16 +139,18 @@
 </main>
 
 <script>
-    const labels = <%- JSON.stringify(wordStats.labels) %>;
-    const values = <%- JSON.stringify(wordStats.values) %>;
+    const labels = <%- JSON.stringify(wordStats.labels || []) %>;
+    const values = <%- JSON.stringify(wordStats.values || []) %>;
 
-    const score = <%= user.score %>;
-    const gamesPlayed = <%= user.gamesPlayed %>;
-    const friends = <%= user.friends %>;
-    const bestStreak = <%= user.bestStreak %>;
+    const score = <%= user.score || 0 %>;
+    const gamesPlayed = <%= user.gamesPlayed || 0 %>;
+    const friends = <%= user.friendsCount || 0 %>;
+    const bestStreak = <%= user.bestStreak || 0 %>;
+    const correctAnswers = <%= user.correctAnswers || 0 %>;
+    const wrongAnswers = <%= user.wrongAnswers || 0 %>;
 
     const wordCenterTextPlugin = {
-        id: 'wordCenterTextPlugin',
+        id: "wordCenterTextPlugin",
         afterDraw(chart) {
             const { ctx, chartArea } = chart;
             if (!chartArea) return;
@@ -128,28 +161,28 @@
             const y = (chartArea.top + chartArea.bottom) / 2;
 
             ctx.save();
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
 
-            ctx.font = '700 22px Arial';
-            ctx.fillStyle = '#1d1023';
+            ctx.font = "700 22px Arial";
+            ctx.fillStyle = "#1d1023";
             ctx.fillText(total, x, y - 6);
 
-            ctx.font = '500 12px Arial';
-            ctx.fillStyle = '#5d4667';
-            ctx.fillText('palavras', x, y + 14);
+            ctx.font = "500 12px Arial";
+            ctx.fillStyle = "#5d4667";
+            ctx.fillText("palavras", x, y + 14);
 
             ctx.restore();
         }
     };
 
-    new Chart(document.getElementById('wordLengthChart'), {
-        type: 'doughnut',
+    new Chart(document.getElementById("wordLengthChart"), {
+        type: "doughnut",
         data: {
             labels: labels,
             datasets: [{
                 data: values,
-                backgroundColor: ['#6d84ff', '#8d49b7', '#f59e0b', '#ef4444'],
+                backgroundColor: ["#6d84ff", "#8d49b7", "#f59e0b", "#ef4444"],
                 borderWidth: 0,
                 hoverOffset: 10
             }]
@@ -157,14 +190,14 @@
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '70%',
+            cutout: "70%",
             animation: {
                 animateRotate: true,
                 duration: 1200
             },
             plugins: {
                 legend: {
-                    position: 'bottom',
+                    position: "bottom",
                     labels: {
                         boxWidth: 14,
                         padding: 16,
@@ -176,7 +209,7 @@
                 tooltip: {
                     callbacks: {
                         label: function(context) {
-                            return context.label + ': ' + context.raw + ' palavras';
+                            return context.label + ": " + context.raw + " palavras";
                         }
                     }
                 }
@@ -185,20 +218,41 @@
         plugins: [wordCenterTextPlugin]
     });
 
-    new Chart(document.getElementById('summaryChart'), {
-        type: 'bar',
+    new Chart(document.getElementById("summaryChart"), {
+        type: "bar",
         data: {
-            labels: ['Pontuação', 'Jogos', 'Amigos', 'Streak'],
+            labels: [
+                "Pontuação",
+                "Jogos",
+                "Amigos",
+                "Streak",
+                "Certas",
+                "Erradas"
+            ],
             datasets: [{
-                label: 'Resumo',
-                data: [score, gamesPlayed, friends, bestStreak],
-                backgroundColor: ['#8d49b7', '#6d84ff', '#f59e0b', '#ef4444'],
+                label: "Resumo",
+                data: [
+                    score,
+                    gamesPlayed,
+                    friends,
+                    bestStreak,
+                    correctAnswers,
+                    wrongAnswers
+                ],
+                backgroundColor: [
+                    "#8d49b7",
+                    "#6d84ff",
+                    "#f59e0b",
+                    "#ef4444",
+                    "#22c55e",
+                    "#dc2626"
+                ],
                 borderRadius: 10,
                 barThickness: 22
             }]
         },
         options: {
-            indexAxis: 'y',
+            indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
             animation: {
@@ -213,7 +267,7 @@
                 x: {
                     beginAtZero: true,
                     grid: {
-                        color: 'rgba(0,0,0,0.08)'
+                        color: "rgba(0,0,0,0.08)"
                     },
                     ticks: {
                         font: {
@@ -228,7 +282,7 @@
                     ticks: {
                         font: {
                             size: 13,
-                            weight: '600'
+                            weight: "600"
                         }
                     }
                 }

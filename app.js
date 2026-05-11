@@ -9,6 +9,9 @@ const {entrarNaSala, pedirPalavra, verificarPalavra, sairDaSala} = require("./co
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
+require('dotenv').config();
+const connectDB = require('./config/db');
+connectDB();
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -26,7 +29,10 @@ app.use(
 );
 
 const indexRoutes = require("./routes/index");
+const authRoutes = require("./routes/authRoutes");
+
 app.use("/", indexRoutes);
+app.use("/", authRoutes);
 
 io.on("connection", (socket) => {
 
@@ -46,6 +52,7 @@ io.on("connection", (socket) => {
         sairDaSala(io, socket);
     });
 });
+
 
 server.listen(3000, () => {
     console.log("Server started on port 3000");
