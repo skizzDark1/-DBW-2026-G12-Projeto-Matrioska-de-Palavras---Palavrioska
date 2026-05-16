@@ -56,7 +56,9 @@ socket.on("tempo_atualizado", (segundos) => {
     const elTempo = document.getElementById("tempo-atual");
     if (!elTempo) return;
 
-    elTempo.textContent = `0:${String(segundos).padStart(2, "0")}`;
+    const min = Math.floor(segundos / 60);
+    const seg = segundos % 60;
+    elTempo.textContent = `${min}:${String(seg).padStart(2, "0")}`;
 });
 
 function verificarPalavra() {
@@ -120,7 +122,14 @@ function renderListaPalavras(estado) {
     const lista = document.getElementById("lista-palavras");
     if (!lista) return;
 
-    const palavras = estado.palavrasUsadas || [];
+    // No modo clássico, mostra apenas as palavras do próprio jogador;
+    // no competitivo, mostra a lista global da sala.
+    let palavras = [];
+    if (estado.modo === "classico" && meuSocketId) {
+        palavras = (estado.palavrasUsadasPorJogador || {})[meuSocketId] || [];
+    } else {
+        palavras = estado.palavrasUsadas || [];
+    }
 
     lista.innerHTML = palavras
         .map(palavra => `<li>${palavra}</li>`)

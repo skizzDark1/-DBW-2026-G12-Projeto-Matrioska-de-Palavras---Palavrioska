@@ -272,3 +272,18 @@
     }
 
 }
+.btn-modo-encontrar {
+    display: block;
+    padding: 12px 18px;
+    background: #8d49b7;
+    color: #fff;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    text-align: center;
+    transition: opacity .15s;
+}
+
+.btn-modo-encontrar:hover {
+    opacity: 0.9;
+}

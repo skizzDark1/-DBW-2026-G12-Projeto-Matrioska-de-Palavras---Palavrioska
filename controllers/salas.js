@@ -2,7 +2,12 @@ const { palavraAleatoria } = require("./palavras");
 const User = require("../models/Users");
 
 const salas = {};
-const DURACAO_RONDA = 90;
+const DURACAO_RONDA = 90;          // competitivo
+const DURACAO_RONDA_CLASSICO = 180; // clássico — mais tempo, sem pressão
+
+function duracaoRondaPara(modo) {
+    return modo === "classico" ? DURACAO_RONDA_CLASSICO : DURACAO_RONDA;
+}
 
 function novaEstatisticaJogador() {
     return {
@@ -14,11 +19,11 @@ function novaEstatisticaJogador() {
 }
 
 async function criarSala(config = {}) {
+    const modo = config.modo === "classico" ? "classico" : "competitivo";
     return {
         codigo: config.codigo || "",
         privacidade: config.privacidade || "privada",
-        //modo: config.modo || "competitivo",
-        modo: "competitivo",
+        modo,
         maxJogadores: Number(config.maxJogadores) || 6,
         dificuldade: config.dificuldade || "aleatorio",
 
@@ -27,7 +32,8 @@ async function criarSala(config = {}) {
         jogoTerminado: false,
 
         palavraPrincipal: (await palavraAleatoria()).toLowerCase(),
-        palavrasUsadas: [],
+        palavrasUsadas: [],                  // global (modo competitivo)
+        palavrasUsadasPorJogador: {},        // {socketId: [...]} (modo clássico)
         jogadores: [],
         nomesJogadores: {},
         userIds: {},
@@ -35,7 +41,7 @@ async function criarSala(config = {}) {
         estatisticasJogadores: {},
         inicioJogo: null,
         estatisticasGuardadas: false,
-        tempoRestante: DURACAO_RONDA,
+        tempoRestante: duracaoRondaPara(modo),
         temporizador: null,
         ativa: false
     };
@@ -73,7 +79,11 @@ async function iniciarRonda(io, codigoSala) {
     sala.rondaAtual += 1;
     sala.palavraPrincipal = (await palavraAleatoria()).toLowerCase();
     sala.palavrasUsadas = [];
-    sala.tempoRestante = DURACAO_RONDA;
+    // Limpar listas privadas de cada jogador no início de uma nova ronda
+    for (const sid of Object.keys(sala.palavrasUsadasPorJogador)) {
+        sala.palavrasUsadasPorJogador[sid] = [];
+    }
+    sala.tempoRestante = duracaoRondaPara(sala.modo);
     sala.ativa = false;
 
     io.to(codigoSala).emit("nova_palavra", sala.palavraPrincipal);
@@ -123,10 +133,12 @@ async function iniciarRonda(io, codigoSala) {
 async function entrarNaSala(io, socket, payload) {
     const codigoSala = typeof payload === "string" ? payload : payload?.codigoSala;
     const nomeJogador = payload?.nomeJogador || `Jogador-${socket.id.slice(0, 4)}`;
+    const modoSolicitado = payload?.modo;
 
     if (!codigoSala) return;
 
-    const sala = await obterSala(codigoSala);
+    // Se a sala ainda não existe (caso singleplayer), passa o modo na criação
+    const sala = await obterSala(codigoSala, modoSolicitado ? { modo: modoSolicitado } : null);
 
     if (!sala.jogadores.includes(socket.id) && sala.jogadores.length >= sala.maxJogadores) {
         socket.emit("erro_sala", "Sala cheia");
@@ -138,6 +150,11 @@ async function entrarNaSala(io, socket, payload) {
 
     if (!sala.jogadores.includes(socket.id)) {
         sala.jogadores.push(socket.id);
+    }
+
+    // Inicializar lista privada de palavras para o jogador
+    if (!sala.palavrasUsadasPorJogador[socket.id]) {
+        sala.palavrasUsadasPorJogador[socket.id] = [];
     }
 
     sala.nomesJogadores[socket.id] = nomeJogador;
@@ -188,13 +205,24 @@ async function verificarPalavra(io, socket, texto) {
 
     const tentativa = (texto || "").trim().toLowerCase();
 
+    // Lista de palavras a comparar consoante o modo:
+    //   competitivo → lista global da sala (uma palavra "fica" com quem a disse primeiro)
+    //   classico    → lista privada do jogador (outros podem repetir)
+    const ehClassico = sala.modo === "classico";
+    if (!sala.palavrasUsadasPorJogador[socket.id]) {
+        sala.palavrasUsadasPorJogador[socket.id] = [];
+    }
+    const palavrasJaUsadas = ehClassico
+        ? sala.palavrasUsadasPorJogador[socket.id]
+        : sala.palavrasUsadas;
+
     let valida = true;
     let motivo = "";
 
     if (!tentativa) {
         valida = false;
         motivo = "Palavra vazia";
-    } else if (sala.palavrasUsadas.includes(tentativa)) {
+    } else if (palavrasJaUsadas.includes(tentativa)) {
         valida = false;
         motivo = "Palavra repetida";
     } else if (!podeFormarPalavra(tentativa, sala.palavraPrincipal)) {
@@ -212,7 +240,11 @@ async function verificarPalavra(io, socket, texto) {
     const estJog = sala.estatisticasJogadores[socket.id];
 
     if (valida) {
-        sala.palavrasUsadas.push(tentativa);
+        if (ehClassico) {
+            sala.palavrasUsadasPorJogador[socket.id].push(tentativa);
+        } else {
+            sala.palavrasUsadas.push(tentativa);
+        }
         sala.pontuacoes[socket.id] += tentativa.length;
 
         estJog.validWords += 1;
@@ -233,14 +265,20 @@ async function verificarPalavra(io, socket, texto) {
         estJog.invalidWords += 1;
     }
 
-    io.to(codigoSala).emit("resultado_verificacao", {
+    // No modo clássico, o resultado da tentativa fica entre o jogador e o servidor —
+    // os outros não veem a palavra (senão davam-lhes pistas). O placar atualiza
+    // via estado_sala (que continua broadcasted), apenas pontuações.
+    const destino = ehClassico ? socket : io.to(codigoSala);
+    destino.emit("resultado_verificacao", {
         jogador: socket.id,
         nomeJogador: sala.nomesJogadores[socket.id] || "Jogador",
         palavraJogador: tentativa,
         valida,
         motivo,
         pontuacoes: sala.pontuacoes,
-        palavrasUsadas: sala.palavrasUsadas
+        palavrasUsadas: ehClassico
+            ? sala.palavrasUsadasPorJogador[socket.id]
+            : sala.palavrasUsadas
     });
 
     io.to(codigoSala).emit("estado_sala", salaPublica(sala));
@@ -255,6 +293,7 @@ function sairDaSala(io, socket) {
     sala.jogadores = sala.jogadores.filter(id => id !== socket.id);
     delete sala.pontuacoes[socket.id];
     delete sala.nomesJogadores[socket.id];
+    delete sala.palavrasUsadasPorJogador[socket.id];
 
     if (sala.jogadores.length === 0) {
         if (sala.temporizador) {
@@ -305,18 +344,6 @@ function podeFormarPalavra(tentativa, principal) {
     return true;
 }
 
-function podeFormarPalavraClassico(palavra, palavraPrincipal) {
-    const letrasPermitidas = new Set(palavraPrincipal.split(""));
-
-    for (const letra of palavra) {
-        if (!letrasPermitidas.has(letra)) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
 function salaPublica(sala) {
     return {
         codigo: sala.codigo,
@@ -331,6 +358,7 @@ function salaPublica(sala) {
 
         palavraPrincipal: sala.palavraPrincipal,
         palavrasUsadas: sala.palavrasUsadas,
+        palavrasUsadasPorJogador: sala.palavrasUsadasPorJogador,
         jogadores: sala.jogadores,
         nomesJogadores: sala.nomesJogadores,
         pontuacoes: sala.pontuacoes,
@@ -340,8 +368,6 @@ function salaPublica(sala) {
 }
 
 async function guardarEstatisticasFinais(sala) {
-
-
     if (!sala || sala.estatisticasGuardadas) return;
     sala.estatisticasGuardadas = true; // proteger contra dupla execução
 
@@ -369,22 +395,15 @@ async function guardarEstatisticasFinais(sala) {
 
     for (const socketId of sala.jogadores) {
         const userId = sala.userIds[socketId];
-        if (!userId) {
-
-            continue;
-        }
+        if (!userId) continue;
 
         const pontuacaoJogo = sala.pontuacoes[socketId] || 0;
         const estJogo = sala.estatisticasJogadores[socketId] || novaEstatisticaJogador();
         const ganhou = vencedores.has(socketId);
 
-
         try {
             const user = await User.findById(userId);
-            if (!user) {
-
-                continue;
-            }
+            if (!user) continue;
 
             const s = user.stats;
 
@@ -422,7 +441,7 @@ async function guardarEstatisticasFinais(sala) {
             }
 
             user.markModified("stats");
-
+            await user.save();
         } catch (err) {
             console.error("Erro ao guardar estatísticas do utilizador", userId, err);
         }

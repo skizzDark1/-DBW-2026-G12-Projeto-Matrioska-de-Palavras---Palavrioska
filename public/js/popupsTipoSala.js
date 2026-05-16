@@ -22,6 +22,18 @@ function fecharPopupPrivado() {
     popup.classList.add("hidden");
 }
 
+function abrirPopupEncontrar() {
+    const popup = document.getElementById("popup-encontrar");
+    if (!popup) return;
+    popup.classList.remove("hidden");
+}
+
+function fecharPopupEncontrar() {
+    const popup = document.getElementById("popup-encontrar");
+    if (!popup) return;
+    popup.classList.add("hidden");
+}
+
 function abrirPopupErro(msg) {
     const popup = document.getElementById("popup-erro");
     const texto = document.getElementById("popup-mensagem");

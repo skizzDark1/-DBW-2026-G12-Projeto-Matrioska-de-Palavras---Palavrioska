@@ -18,7 +18,7 @@
 <main class="pagina">
     <section class="painel">
         <div class="cards">
-            <a href="/encontrar-sala" class="card-opcao">
+            <div class="card-opcao" onclick="abrirPopupEncontrar()">
                 <div class="icone" aria-hidden="true">
                     <svg viewBox="0 0 120 90">
                         <circle cx="60" cy="28" r="16"></circle>
@@ -30,7 +30,7 @@
                     </svg>
                 </div>
                 <div class="titulo-card">Encontrar Sala</div>
-            </a>
+            </div>
 
             <div class="card-opcao" onclick="abrirModal()">
                 <div class="icone" aria-hidden="true">
@@ -64,113 +64,126 @@
     </section>
 </main>
 <div class="popup">
-<div id="modal-criar" class="modal hidden">
-    <div class="overlay" onclick="fecharModal()"></div>
+    <div id="modal-criar" class="modal hidden">
+        <div class="overlay" onclick="fecharModal()"></div>
 
-    <div class="modal-content">
-        <span class="fechar" onclick="fecharModal()">×</span>
+        <div class="modal-content">
+            <span class="fechar" onclick="fecharModal()">×</span>
 
-        <h1>Criar Nova Sala</h1>
+            <h1>Criar Nova Sala</h1>
 
-        <form action="/criar-sala" method="POST">
-            <div class="grupo">
-                <div class="segmented">
-                    <input type="radio" name="privacidade" id="privada" value="privada" checked>
-                    <label for="privada">Privada</label>
+            <form action="/criar-sala" method="POST">
+                <div class="grupo">
+                    <div class="segmented">
+                        <input type="radio" name="privacidade" id="privada" value="privada" checked>
+                        <label for="privada">Privada</label>
 
-                    <input type="radio" name="privacidade" id="publica" value="publica">
-                    <label for="publica">Pública</label>
+                        <input type="radio" name="privacidade" id="publica" value="publica">
+                        <label for="publica">Pública</label>
+                    </div>
                 </div>
-            </div>
 
-            <div class="grupo">
-                <div class="segmented">
-                    <input type="radio" name="modo" id="competitivo" value="competitivo" checked>
-                    <label for="competitivo">Competitivo</label>
+                <div class="grupo">
+                    <div class="segmented">
+                        <input type="radio" name="modo" id="competitivo" value="competitivo" checked>
+                        <label for="competitivo">Competitivo</label>
 
-                    <input type="radio" name="modo" id="classico" value="classico">
-                    <label for="classico">Clássico</label>
+                        <input type="radio" name="modo" id="classico" value="classico">
+                        <label for="classico">Clássico</label>
+                    </div>
                 </div>
-            </div>
 
-            <div class="secao">
-                <h2>Número máximo de Jogadores</h2>
-                <div class="campo-select">
-                    <select name="maxJogadores">
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6" selected>6</option>
-                        <option value="7">7</option>
-                        <option value="8">8</option>
-                    </select>
+                <div class="secao">
+                    <h2>Número máximo de Jogadores</h2>
+                    <div class="campo-select">
+                        <select name="maxJogadores">
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6" selected>6</option>
+                            <option value="7">7</option>
+                            <option value="8">8</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
-            <div class="secao">
-                <h2>Número de Rondas</h2>
-                <div class="campo-select">
-                    <select name="numeroRondas">
-                        <option value="1">1</option>
-                        <option value="3" selected>3</option>
-                        <option value="5">5</option>
-                        <option value="7">7</option>
-                    </select>
+                <div class="secao">
+                    <h2>Número de Rondas</h2>
+                    <div class="campo-select">
+                        <select name="numeroRondas">
+                            <option value="1">1</option>
+                            <option value="3" selected>3</option>
+                            <option value="5">5</option>
+                            <option value="7">7</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
 
 
-            <div class="secao">
-                <h2>Dificuldade</h2>
-                <div class="campo-select largo">
-                    <select name="dificuldade">
-                        <option value="aleatorio" selected>Aleatório</option>
-                        <option value="facil">Fácil</option>
-                        <option value="medio">Médio</option>
-                        <option value="dificil">Difícil</option>
-                    </select>
+                <div class="secao">
+                    <h2>Dificuldade</h2>
+                    <div class="campo-select largo">
+                        <select name="dificuldade">
+                            <option value="aleatorio" selected>Aleatório</option>
+                            <option value="facil">Fácil</option>
+                            <option value="medio">Médio</option>
+                            <option value="dificil">Difícil</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
 
-            <div class="acoes">
-                <button type="submit" class="btn-criar">Criar</button>
-            </div>
-        </form>
-    </div>
-</div></div>
+                <div class="acoes">
+                    <button type="submit" class="btn-criar">Criar</button>
+                </div>
+            </form>
+        </div>
+    </div></div>
 
 <div class="pop-encontrar"><div id="popup-erro" class="popup-erro hidden">
-    <div class="popup-box">
-        <span class="fechar" onclick="fecharPopupErro()">×</span>
-        <h2>Ops!</h2>
-        <p id="popup-mensagem"></p>
-        <button onclick="fecharPopupErro()">OK</button>
-    </div>
-    </div><div/>
-<div class="pop-encontrar"><div id="popup-privado" class="popup-erro hidden">
         <div class="popup-box">
-            <span class="fechar" onclick="fecharPopupPrivado()">×</span>
-            <h2>Sala Privada</h2>
-            <p>Insere o código da sala.</p>
+            <span class="fechar" onclick="fecharPopupErro()">×</span>
+            <h2>Ops!</h2>
+            <p id="popup-mensagem"></p>
+            <button onclick="fecharPopupErro()">OK</button>
+        </div>
+    </div><div/>
+    <div class="pop-encontrar"><div id="popup-privado" class="popup-erro hidden">
+            <div class="popup-box">
+                <span class="fechar" onclick="fecharPopupPrivado()">×</span>
+                <h2>Sala Privada</h2>
+                <p>Insere o código da sala.</p>
 
-            <form id="form-sala-privada" action="/sala-privada" method="POST">
-                <input
-                        id="input-codigo-sala"
-                        type="text"
-                        name="codigoSala"
-                        placeholder="Código da sala"
-                        maxlength="12"
-                        autocomplete="off"
-                        required
-                        style="width: 100%; height: 46px; border: none; border-radius: 10px; padding: 0 14px; margin-bottom: 18px;"
-                >
-                <button type="submit">Entrar</button>
-            </form>
-        </div></div>
-</div>
+                <form id="form-sala-privada" action="/sala-privada" method="POST">
+                    <input
+                            id="input-codigo-sala"
+                            type="text"
+                            name="codigoSala"
+                            placeholder="Código da sala"
+                            maxlength="12"
+                            autocomplete="off"
+                            required
+                            style="width: 100%; height: 46px; border: none; border-radius: 10px; padding: 0 14px; margin-bottom: 18px;"
+                    >
+                    <button type="submit">Entrar</button>
+                </form>
+            </div></div>
+    </div>
+
+    <div class="pop-encontrar"><div id="popup-encontrar" class="popup-erro hidden">
+            <div class="popup-box">
+                <span class="fechar" onclick="fecharPopupEncontrar()">×</span>
+                <h2>Encontrar Sala</h2>
+                <p>Que tipo de sala procuras?</p>
+
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+                    <a href="/encontrar-sala?modo=competitivo" class="btn-modo-encontrar">Competitivo</a>
+                    <a href="/encontrar-sala?modo=classico" class="btn-modo-encontrar">Clássico</a>
+                </div>
+            </div></div>
+    </div>
 
 </body>
 </html>
 
-    <script src="/js/popupsTipoSala.js"></script>
+<script src="/js/popupsTipoSala.js"></script>
 

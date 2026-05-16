@@ -28,16 +28,18 @@ const OffOnGame=(req, res) => {
 };
 
 const encontrarSala = (req, res) => {
+    const modo = req.query.modo === "classico" ? "classico" : "competitivo";
+
     const sala = encontrarSalaDisponivel({
         privacidade: "publica",
-        modo: "competitivo"
+        modo
     });
 
     if (!sala) {
         return res.redirect("/jogar/multiplayer?erro=sem_salas");    }
 
     res.redirect(`/jogar/multiplayer/sala/${sala.codigo}`);
-    };
+};
 const postCriarSala = async (req, res) => {
     const codigoSala = Math.random().toString(36).substring(2, 8).toUpperCase();
     await obterSala(codigoSala, {

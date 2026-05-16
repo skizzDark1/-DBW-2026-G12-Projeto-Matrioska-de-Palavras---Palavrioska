@@ -14,7 +14,8 @@
 <body
         data-codigo-sala="<%= codigoSala || '' %>"
         data-jogador="<%= jogadorNome || (user && user.username) || 'Jogador' %>"
-        data-tipo="<%= tipo || 'singleplayer' %>">
+        data-tipo="<%= tipo || 'singleplayer' %>"
+        data-user-id="<%= (user && user.id) || '' %>">
 
 <%- include('menu_bar')%>
 
