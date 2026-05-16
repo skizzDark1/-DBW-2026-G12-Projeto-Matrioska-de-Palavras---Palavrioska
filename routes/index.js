@@ -3,9 +3,9 @@ const router = express.Router();
 const { registerPost,registerGet,LoginGet, LoginPost } = require("../controllers/login");
 const { IndexGet } = require("../controllers/PalavrioskaController");
 const {SalaPrivadaPost,SalaPrivadaGet,postCriarSala,encontrarSala,getTreinar,CriarSala,CompetitiveOFF,multiplayerMode,OffOnGame} = require("../controllers/gametype");
-const { getPerfil } = require("../controllers/perfilController");
+const { getPerfil, getPerfilDe, postAvatar, getAvatar, uploadAvatarOpcional } = require("../controllers/perfilController");
 const { getComoFunciona } = require("../controllers/treinar");
-const { amigosGet } = require("../controllers/controllerAmigos");
+const { amigosGet, amigosAdicionar, amigosRemover } = require("../controllers/controllerAmigos");
 const { configGet, configPost } = require("../controllers/configController");
 
 
@@ -21,7 +21,7 @@ router.get("/", IndexGet);
 router.get("/login", LoginGet);
 router.get("/register", registerGet);
 router.post("/login", LoginPost);
-router.post("/register", registerPost);
+router.post("/register", uploadAvatarOpcional, registerPost);
 router.get("/Palavrioska", IndexGet);
 
 router.get("/jogar", requireAuth, (req, res) => {
@@ -53,9 +53,14 @@ router.post("/sala-privada",requireAuth, SalaPrivadaPost);
 router.get("/jogar/:tipo", requireAuth, OffOnGame);
 router.get("/jogar/multiplayer/encontrar", requireAuth,CriarSala);
 router.get("/perfil", requireAuth, getPerfil);
+router.post("/perfil/avatar", requireAuth, postAvatar);
+router.get("/perfil/avatar/:userId", getAvatar);
 router.get("/treinar", requireAuth, getTreinar);
 router.get("/como-funciona", requireAuth, getComoFunciona);
 router.post("/criar-sala", requireAuth, postCriarSala);
 router.get("/encontrar-sala", requireAuth, encontrarSala);
 router.get("/perfil/amigos", requireAuth, amigosGet);
+router.post("/perfil/amigos/adicionar", requireAuth, amigosAdicionar);
+router.post("/perfil/amigos/remover", requireAuth, amigosRemover);
+router.get("/perfil/:username", requireAuth, getPerfilDe);
 module.exports = router;

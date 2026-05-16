@@ -1,76 +1,104 @@
-    <!DOCTYPE html>
-    <html lang="pt">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="stylesheet" href="css/topbar.css">
-        <link rel="stylesheet" href="css/register.css">
-        <title>Palavrioska - Login</title>
-    </head>
-    <body>
-    <header class="topbar">
-        <h1 class="brand">
-            <img src="/img/logo.png" alt="Palavrioska">
-        </h1>
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/topbar.css">
+    <link rel="stylesheet" href="css/register.css">
+    <title>Palavrioska - Login</title>
+</head>
+<body>
+<header class="topbar">
+    <h1 class="brand">
+        <img src="/img/logo.png" alt="Palavrioska">
+    </h1>
 
-        <nav class="nav">
-            <a href="/jogar">Jogar</a>
-            <a href="/treinar">Treinar</a>
-            <a href="/perfil">Perfil</a>
-            <a href="/configuracoes">Configurações</a>
-            <a href="/login">Login</a>
-        </nav>
-    </header>
+    <nav class="nav">
+        <a href="/jogar">Jogar</a>
+        <a href="/treinar">Treinar</a>
+        <a href="/perfil">Perfil</a>
+        <a href="/configuracoes">Configurações</a>
+        <a href="/login">Login</a>
+    </nav>
+</header>
 
-    <main class="page">
-        <section class="grid">
-            <div class="card left-card">
-                <img class="avatar" src="/img/profile_vector.png" alt="Avatar">
+<main class="page">
+    <section class="grid">
+        <div class="card left-card">
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="form-erro"><%= error %></div>
+            <% } %>
+
+            <form class="form" action="/register" method="POST" enctype="multipart/form-data">
+                <img class="avatar" id="avatar-preview" src="/img/profile_vector.png" alt="Avatar">
                 <br>
-                <button type="button" class="upload-btn">Carregar imagem</button>
+                <input
+                        type="file"
+                        name="avatar"
+                        id="avatar-input"
+                        accept="image/*"
+                        hidden
+                />
+                <button
+                        type="button"
+                        class="upload-btn"
+                        onclick="document.getElementById('avatar-input').click()"
+                >Carregar imagem</button>
 
-                <form class="form" action="/register" method="POST">
-                    <input class="input" type="email" name="email" placeholder="Email" required />
-                    <input class="input" type="text" name="username" placeholder="Nome do user" required />
-                    <input class="input" type="password" name="password" placeholder="Palavra-passe" required />
+                <input class="input" type="email" name="email" placeholder="Email" required />
+                <input class="input" type="text" name="username" placeholder="Nome do user" required />
+                <input class="input" type="password" name="password" placeholder="Palavra-passe" required />
 
-                    <label class="checkbox-row">
-                        <input type="checkbox" name="terms" required />
-                        <span>Confirmo que li e concordo com os termos para a criação de conta.</span>
-                    </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" name="terms" required />
+                    <span>Confirmo que li e concordo com os termos para a criação de conta.</span>
+                </label>
 
-                    <button class="submit-btn" type="submit">Criar conta</button>
-                </form>
-            </div>
+                <button class="submit-btn" type="submit">Criar conta</button>
+            </form>
 
-            <div class="card">
-                <h1 class="terms-title">Termos para a criação de conta</h1>
+            <script>
+                // Preview da imagem ao escolher
+                document.getElementById("avatar-input").addEventListener("change", function (e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        document.getElementById("avatar-preview").src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            </script>
+        </div>
 
-                <ul class="terms-list">
-                    <li>
-                        O utilizador da conta requer que tenha <strong>pelo menos 13 anos de idade</strong>,
-                        se tiver autorização de um parente.
-                    </li>
-                    <li>
-                        O utilizador deve fornecer <strong>informações verdadeiras</strong> ao criar a conta.
-                    </li>
-                    <li>
-                        Cada jogador deve ter apenas <strong>uma</strong> conta por conta da vericidade das estatísticas da conta.
-                    </li>
-                    <li>
-                        É <strong>proibido</strong> qualquer username que refira a:
-                        <ul>
-                            <li>linguagem ofensiva ou obscena</li>
-                            <li>discurso de ódio</li>
-                            <li>referências a violência extrema ou conteúdo sexual</li>
-                            <li>publicidade ou spam</li>
-                        </ul>
-                    </li>
-                </ul>
+        <div class="card">
+            <h1 class="terms-title">Termos para a criação de conta</h1>
+
+            <ul class="terms-list">
+                <li>
+                    O utilizador da conta requer que tenha <strong>pelo menos 13 anos de idade</strong>,
+                    se tiver autorização de um parente.
+                </li>
+                <li>
+                    O utilizador deve fornecer <strong>informações verdadeiras</strong> ao criar a conta.
+                </li>
+                <li>
+                    Cada jogador deve ter apenas <strong>uma</strong> conta por conta da vericidade das estatísticas da conta.
+                </li>
+                <li>
+                    É <strong>proibido</strong> qualquer username que refira a:
+                    <ul>
+                        <li>linguagem ofensiva ou obscena</li>
+                        <li>discurso de ódio</li>
+                        <li>referências a violência extrema ou conteúdo sexual</li>
+                        <li>publicidade ou spam</li>
+                    </ul>
+                </li>
+            </ul>
 
 
-            </div>
-        </section>
-    </main>
-    </body>
-    </html>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,7 +1,3 @@
-
-
-
-
 body {
     margin: 0;
     font-family: "Poppins", sans-serif;
@@ -43,8 +39,18 @@ body {
     text-decoration: none;
 }
 
-.amigo-item:hover .amigo-nome {
+.amigo-link {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    text-decoration: none;
+    flex: 1;
+}
+
+.amigo-link:hover .amigo-nome,
+.amigo-link:hover .amigo-nome-mini {
     opacity: 0.85;
+    text-decoration: underline;
 }
 
 .amigo-icone {
@@ -105,6 +111,71 @@ body {
     margin-top: 90px;
     font-size: 20px;
     color: #6f5775;
+}
+
+.subtitulo {
+    margin: 0 0 20px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #000;
+}
+
+.amigo-form {
+    margin-left: auto;
+    margin-right: 8px;
+}
+
+.btn-amigo {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity .15s;
+}
+
+.btn-amigo:hover { opacity: 0.85; }
+
+.btn-remover {
+    background: #e0e0e0;
+    color: #6f5775;
+}
+
+.btn-adicionar {
+    background: #8d49b7;
+    color: #fff;
+    font-size: 22px;
+}
+
+.resultados-pesquisa {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 425px;
+}
+
+.resultado-item .amigo-icone-mini {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.amigo-nome-mini {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.sem-resultados {
+    margin-top: 16px;
+    color: #6f5775;
+    font-size: 16px;
 }
 
 @media (max-width: 900px) {

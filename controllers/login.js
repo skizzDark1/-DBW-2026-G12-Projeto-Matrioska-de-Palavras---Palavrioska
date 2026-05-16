@@ -1,5 +1,6 @@
 const bcrypt = require("bcrypt");
 const User = require("../models/Users");
+const { processarAvatar } = require("./perfilController");
 
 const LoginGet = (req, res) => {
     if (req.session.user) {
@@ -80,6 +81,18 @@ const registerPost = async (req, res) => {
         const cleanUsername = (username || "").trim();
         const cleanPassword = (password || "").trim();
 
+        // Se o multer falhou (ficheiro grande/tipo errado), reporta logo
+        if (req.uploadError === "tamanho") {
+            return res.render("register", {
+                error: "A imagem é demasiado grande (máximo 5 MB)."
+            });
+        }
+        if (req.uploadError === "tipo") {
+            return res.render("register", {
+                error: "O ficheiro tem de ser uma imagem."
+            });
+        }
+
         if (!cleanEmail || !cleanUsername || !cleanPassword) {
             return res.render("register", {
                 error: "Preenche email, username e palavra-passe."
@@ -125,19 +138,25 @@ const registerPost = async (req, res) => {
             passwordHash
         });
 
+        // Avatar opcional — se o user enviou um ficheiro, processa e guarda
+        if (req.file) {
+            try {
+                const buf = await processarAvatar(req.file.buffer);
+                newUser.avatar = `/perfil/avatar/${newUser._id}?v=${Date.now()}`;
+                newUser.avatarData = buf;
+                newUser.avatarContentType = "image/jpeg";
+                await newUser.save();
+            } catch (e) {
+                console.error("Falha a processar avatar no registo:", e);
+                // Não bloqueia o registo — fica com o default
+            }
+        }
+
         req.session.user = {
             id: newUser._id,
             username: newUser.username,
             email: newUser.email,
             joinedAt: newUser.createdAt,
-            score: newUser.stats.score,
-            gamesPlayed: newUser.stats.gamesPlayed,
-            correctAnswers: newUser.stats.correctAnswers,
-            wrongAnswers: newUser.stats.wrongAnswers,
-            accuracy: newUser.stats.accuracy,
-            errorRate: newUser.stats.errorRate,
-            playTimeMinutes: newUser.stats.playTimeMinutes,
-            friends: newUser.friends,
             avatar: newUser.avatar
         };
 

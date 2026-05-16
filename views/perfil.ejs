@@ -22,7 +22,30 @@
                         alt="Avatar do utilizador"
                         class="profile-avatar"
                 />
-                <button class="edit-avatar-btn" type="button">✎</button>
+                <% if (isOwnProfile) { %>
+                    <form
+                            action="/perfil/avatar"
+                            method="POST"
+                            enctype="multipart/form-data"
+                            id="avatar-form"
+                            class="avatar-form"
+                    >
+                        <input
+                                type="file"
+                                name="avatar"
+                                id="avatar-input"
+                                accept="image/*"
+                                hidden
+                                onchange="document.getElementById('avatar-form').submit()"
+                        />
+                        <button
+                                class="edit-avatar-btn"
+                                type="button"
+                                onclick="document.getElementById('avatar-input').click()"
+                                title="Mudar foto de perfil"
+                        >✎</button>
+                    </form>
+                <% } %>
             </div>
 
             <h2 class="profile-username"><%= user.username %></h2>
@@ -30,11 +53,29 @@
             <p class="joined-label">Aderiu em</p>
             <p class="joined-date"><%= user.joinedAt %></p>
 
-            <a href="/perfil/amigos">
-                <button class="friends-btn" type="button">
-                    Amigos
-                </button>
-            </a>
+            <% if (isOwnProfile) { %>
+                <a href="/perfil/amigos">
+                    <button class="friends-btn" type="button">
+                        Amigos
+                    </button>
+                </a>
+            <% } else { %>
+                <% if (isFriend) { %>
+                    <form action="/perfil/amigos/remover" method="POST" class="friend-action-form">
+                        <input type="hidden" name="userId" value="<%= user.id %>">
+                        <button class="friends-btn friends-btn-remover" type="submit">
+                            Remover amigo
+                        </button>
+                    </form>
+                <% } else { %>
+                    <form action="/perfil/amigos/adicionar" method="POST" class="friend-action-form">
+                        <input type="hidden" name="userId" value="<%= user.id %>">
+                        <button class="friends-btn" type="submit">
+                            Adicionar amigo
+                        </button>
+                    </form>
+                <% } %>
+            <% } %>
         </aside>
 
         <section class="profile-main-card">

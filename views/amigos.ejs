@@ -10,29 +10,39 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/amigos.css">
-
 </head>
 <body>
-    <%- include('menu_bar')%>
+<%- include('menu_bar')%>
 
 <main class="pagina-amigos">
     <section class="painel-amigos">
         <div class="conteudo-amigos">
+
+            <%# Coluna esquerda — amigos atuais %>
             <div class="coluna-esquerda">
+                <h2 class="subtitulo">Os teus amigos</h2>
+
                 <% if (amigos && amigos.length > 0) { %>
                     <div class="lista-amigos">
                         <% amigos.forEach(function(amigo) { %>
-                            <a  class="amigo-item">
-                                <svg class="amigo-icone" viewBox="0 0 64 64">
-                                    <circle cx="32" cy="32" r="25" stroke="<%= amigo.cor %>" stroke-width="6"/>
-                                    <circle cx="32" cy="24" r="9" fill="<%= amigo.cor %>"/>
-                                    <path d="M17 46C17 38.268 23.268 32 31 32H33C40.732 32 47 38.268 47 46V49H17V46Z" fill="<%= amigo.cor %>"/>
-                                </svg>
+                            <div class="amigo-item">
+                                <a href="/perfil/<%= amigo.username %>" class="amigo-link">
+                                    <svg class="amigo-icone" viewBox="0 0 64 64">
+                                        <circle cx="32" cy="32" r="25" stroke="<%= amigo.cor %>" stroke-width="6" fill="none"/>
+                                        <circle cx="32" cy="24" r="9" fill="<%= amigo.cor %>"/>
+                                        <path d="M17 46C17 38.268 23.268 32 31 32H33C40.732 32 47 38.268 47 46V49H17V46Z" fill="<%= amigo.cor %>"/>
+                                    </svg>
 
-                                <span class="amigo-nome" style="color: <%= amigo.cor %>;">
-                    <%= amigo.nome %>
-                </span>
-                            </a>
+                                    <span class="amigo-nome" style="color: <%= amigo.cor %>;">
+                                        <%= amigo.nome %>
+                                    </span>
+                                </a>
+
+                                <form action="/perfil/amigos/remover" method="POST" class="amigo-form">
+                                    <input type="hidden" name="userId" value="<%= amigo.id %>">
+                                    <button type="submit" class="btn-amigo btn-remover" title="Remover amigo">✕</button>
+                                </form>
+                            </div>
                         <% }); %>
                     </div>
                 <% } else { %>
@@ -40,22 +50,51 @@
                 <% } %>
             </div>
 
+            <%# Coluna direita — pesquisar pessoas %>
             <div class="coluna-direita">
                 <h1 class="titulo">Encontrar Pessoas</h1>
 
-                <form class="barra-pesquisa" action="/amigos" method="GET">
+                <form class="barra-pesquisa" action="/perfil/amigos" method="GET">
                     <svg class="icone-pesquisa" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.5"/>
                         <path d="M20 20L16.65 16.65" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
                     </svg>
-
                     <input
                             type="text"
                             name="q"
-                            placeholder=""
+                            placeholder="Pesquisa por username..."
                             value="<%= pesquisa || '' %>"
                     >
                 </form>
+
+                <% if (pesquisa) { %>
+                    <div class="resultados-pesquisa">
+                        <% if (resultados && resultados.length > 0) { %>
+                            <% resultados.forEach(function(u) { %>
+                                <div class="amigo-item resultado-item">
+                                    <a href="/perfil/<%= u.username %>" class="amigo-link">
+                                        <svg class="amigo-icone-mini" viewBox="0 0 64 64">
+                                            <circle cx="32" cy="32" r="25" stroke="<%= u.cor %>" stroke-width="6" fill="none"/>
+                                            <circle cx="32" cy="24" r="9" fill="<%= u.cor %>"/>
+                                            <path d="M17 46C17 38.268 23.268 32 31 32H33C40.732 32 47 38.268 47 46V49H17V46Z" fill="<%= u.cor %>"/>
+                                        </svg>
+
+                                        <span class="amigo-nome-mini" style="color: <%= u.cor %>;">
+                                            <%= u.nome %>
+                                        </span>
+                                    </a>
+
+                                    <form action="/perfil/amigos/adicionar" method="POST" class="amigo-form">
+                                        <input type="hidden" name="userId" value="<%= u.id %>">
+                                        <button type="submit" class="btn-amigo btn-adicionar" title="Adicionar amigo">+</button>
+                                    </form>
+                                </div>
+                            <% }); %>
+                        <% } else { %>
+                            <div class="sem-resultados">Sem resultados para "<%= pesquisa %>".</div>
+                        <% } %>
+                    </div>
+                <% } %>
             </div>
         </div>
     </section>

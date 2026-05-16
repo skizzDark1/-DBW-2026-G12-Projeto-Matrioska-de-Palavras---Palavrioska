@@ -5,12 +5,11 @@ const userSchema = new mongoose.Schema({
     email: { type: String, required: true, unique: true },
     passwordHash: { type: String, required: true },
     avatar: {
-
         type: String,
-
         default: "/img/profile_vector.png"
-
     },
+    avatarData: { type: Buffer },           // ← este
+    avatarContentType: { type: String },    // ← e este
     stats: {
         gamesPlayed: { type: Number, default: 0 },
         wins: { type: Number, default: 0 },

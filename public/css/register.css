@@ -179,3 +179,12 @@ body {
         font-size: 2rem;
     }
 }
+.form-erro {
+    background: #fee;
+    color: #a02020;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    text-align: center;
+}

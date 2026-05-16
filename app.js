@@ -19,14 +19,18 @@ app.set("views", path.join(__dirname, "views"));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
 
-app.use(
-    session({
-        secret: "segredo-temporario-123",
-        resave: false,
-        saveUninitialized: false,
-        cookie: { maxAge: 1000 * 60 * 60 * 24 }
-    })
-);
+const sessionMiddleware = session({
+    secret: "segredo-temporario-123",
+    resave: false,
+    saveUninitialized: false,
+    cookie: { maxAge: 1000 * 60 * 60 * 24 }
+});
+
+app.use(sessionMiddleware);
+
+// Partilhar a sessão com os sockets para sabermos que utilizador está
+// por trás de cada socket (necessário para gravar estatísticas).
+io.engine.use(sessionMiddleware);
 
 const indexRoutes = require("./routes/index");
 const authRoutes = require("./routes/authRoutes");

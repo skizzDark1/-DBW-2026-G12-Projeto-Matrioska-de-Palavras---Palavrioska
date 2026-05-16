@@ -1,7 +1,17 @@
 const { palavraAleatoria } = require("./palavras");
+const User = require("../models/Users");
 
 const salas = {};
 const DURACAO_RONDA = 90;
+
+function novaEstatisticaJogador() {
+    return {
+        validWords: 0,
+        invalidWords: 0,
+        longestWord: "",
+        wordLengths: { 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 }
+    };
+}
 
 async function criarSala(config = {}) {
     return {
@@ -20,7 +30,11 @@ async function criarSala(config = {}) {
         palavrasUsadas: [],
         jogadores: [],
         nomesJogadores: {},
+        userIds: {},
         pontuacoes: {},
+        estatisticasJogadores: {},
+        inicioJogo: null,
+        estatisticasGuardadas: false,
         tempoRestante: DURACAO_RONDA,
         temporizador: null,
         ativa: false
@@ -50,6 +64,10 @@ async function iniciarRonda(io, codigoSala) {
     if (sala.temporizador) {
         clearInterval(sala.temporizador);
         sala.temporizador = null;
+    }
+
+    if (sala.rondaAtual === 0) {
+        sala.inicioJogo = Date.now();
     }
 
     sala.rondaAtual += 1;
@@ -86,6 +104,7 @@ async function iniciarRonda(io, codigoSala) {
 
                 if (salaTempo.rondaAtual >= salaTempo.numeroRondas) {
                     salaTempo.jogoTerminado = true;
+                    await guardarEstatisticasFinais(salaTempo);
                     io.to(codigoSala).emit("jogo_terminado", salaPublica(salaTempo));
                     return;
                 }
@@ -122,6 +141,18 @@ async function entrarNaSala(io, socket, payload) {
     }
 
     sala.nomesJogadores[socket.id] = nomeJogador;
+
+    // Associar socket → utilizador autenticado (para gravar estatísticas no fim do jogo)
+    const userId = payload?.userId
+        || socket.request?.session?.user?.id
+        || null;
+    if (userId) {
+        sala.userIds[socket.id] = userId;
+    }
+
+    if (!sala.estatisticasJogadores[socket.id]) {
+        sala.estatisticasJogadores[socket.id] = novaEstatisticaJogador();
+    }
 
     if (sala.pontuacoes[socket.id] == null) {
         sala.pontuacoes[socket.id] = 0;
@@ -175,9 +206,31 @@ async function verificarPalavra(io, socket, texto) {
         sala.pontuacoes[socket.id] = 0;
     }
 
+    if (!sala.estatisticasJogadores[socket.id]) {
+        sala.estatisticasJogadores[socket.id] = novaEstatisticaJogador();
+    }
+    const estJog = sala.estatisticasJogadores[socket.id];
+
     if (valida) {
         sala.palavrasUsadas.push(tentativa);
         sala.pontuacoes[socket.id] += tentativa.length;
+
+        estJog.validWords += 1;
+
+        const tam = tentativa.length;
+        if (tam >= 3 && tam <= 6) {
+            estJog.wordLengths[tam] += 1;
+        } else if (tam >= 7) {
+            // 7+ letras agregam no bucket dos 7
+            estJog.wordLengths[7] += 1;
+        }
+
+        if (tentativa.length > (estJog.longestWord || "").length) {
+            estJog.longestWord = tentativa;
+        }
+    } else if (motivo !== "Palavra vazia") {
+        // Não contar input vazio como tentativa inválida
+        estJog.invalidWords += 1;
     }
 
     io.to(codigoSala).emit("resultado_verificacao", {
@@ -284,6 +337,96 @@ function salaPublica(sala) {
         tempoRestante: sala.tempoRestante,
         ativa: sala.ativa
     };
+}
+
+async function guardarEstatisticasFinais(sala) {
+
+
+    if (!sala || sala.estatisticasGuardadas) return;
+    sala.estatisticasGuardadas = true; // proteger contra dupla execução
+
+    const duracaoMs = sala.inicioJogo ? (Date.now() - sala.inicioJogo) : 0;
+    const duracaoMinutos = Math.max(1, Math.round(duracaoMs / 60000));
+
+    // Determinar vencedor(es) — quem tiver maior pontuação
+    let melhorPontuacao = -1;
+    let vencedores = new Set();
+
+    for (const socketId of sala.jogadores) {
+        const p = sala.pontuacoes[socketId] || 0;
+        if (p > melhorPontuacao) {
+            melhorPontuacao = p;
+            vencedores = new Set([socketId]);
+        } else if (p === melhorPontuacao) {
+            vencedores.add(socketId);
+        }
+    }
+
+    // Empate a 0 → ninguém vence
+    if (melhorPontuacao <= 0) {
+        vencedores = new Set();
+    }
+
+    for (const socketId of sala.jogadores) {
+        const userId = sala.userIds[socketId];
+        if (!userId) {
+
+            continue;
+        }
+
+        const pontuacaoJogo = sala.pontuacoes[socketId] || 0;
+        const estJogo = sala.estatisticasJogadores[socketId] || novaEstatisticaJogador();
+        const ganhou = vencedores.has(socketId);
+
+
+        try {
+            const user = await User.findById(userId);
+            if (!user) {
+
+                continue;
+            }
+
+            const s = user.stats;
+
+            s.gamesPlayed += 1;
+            if (ganhou) {
+                s.wins += 1;
+            } else {
+                s.losses += 1;
+            }
+
+            s.totalScore += pontuacaoJogo;
+            if (pontuacaoJogo > s.bestScore) {
+                s.bestScore = pontuacaoJogo;
+            }
+
+            s.validWords += estJogo.validWords;
+            s.invalidWords += estJogo.invalidWords;
+            s.totalWords = s.validWords + s.invalidWords;
+
+            s.accuracy = s.totalWords > 0
+                ? Math.round((s.validWords / s.totalWords) * 100)
+                : 0;
+
+            s.playTimeMinutes += duracaoMinutos;
+
+            if (estJogo.longestWord && estJogo.longestWord.length > (s.longestWord || "").length) {
+                s.longestWord = estJogo.longestWord;
+            }
+
+            for (const tam of [3, 4, 5, 6, 7]) {
+                const inc = estJogo.wordLengths[tam] || 0;
+                if (inc > 0) {
+                    s.wordLengths[tam] = (s.wordLengths[tam] || 0) + inc;
+                }
+            }
+
+            user.markModified("stats");
+
+        } catch (err) {
+            console.error("Erro ao guardar estatísticas do utilizador", userId, err);
+        }
+    }
 }
 
 module.exports = {

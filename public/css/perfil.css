@@ -110,6 +110,25 @@ body {
     cursor: pointer;
 }
 
+.friends-btn-remover {
+    background: #d9c4e6;
+    color: #6f5775;
+}
+
+.friend-action-form {
+    margin-top: auto;
+}
+
+.avatar-erro {
+    background: #fee;
+    color: #a02020;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
 .profile-main-card {
     flex: 1;
     min-width: 0;
