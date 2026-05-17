@@ -89,6 +89,10 @@ body {
     background: #3f5f43;
 }
 
+.btn-vermelho {
+    background: #8b3a3a;
+}
+
 .zona-jogo {
     flex: 1;
     min-width: 0;

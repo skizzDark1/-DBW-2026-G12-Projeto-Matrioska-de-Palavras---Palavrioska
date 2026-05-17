@@ -1,48 +1,65 @@
-let palavrasCache = null;
+// controllers/palavras.js
+//
+// Usa o pacote words-pt (lista expandida da Universidade do Minho) — inclui
+// plurais, femininos, conjugações verbais, etc. já pré-computados.
+// Lookup é O(1) num Set, sem bloquear o event loop.
 
-async function carregarPalavras() {
-    if (palavrasCache) return palavrasCache;
+const wordsPt = require("words-pt");
 
-    const mod = await import("dictionary-pt");
-    const dictionary = mod.default;
+let prontoPromise = null;     // Promise resolvida quando o módulo está pronto
+let palavrasPrincipais = null; // array filtrado para palavraAleatoria()
 
-    if (!dictionary || !dictionary.dic) {
-        throw new Error("dictionary-pt não devolveu .dic");
-    }
+function inicializar() {
+    if (prontoPromise) return prontoPromise;
 
-    const conteudoDic = Buffer.isBuffer(dictionary.dic)
-        ? dictionary.dic.toString("utf8")
-        : new TextDecoder("utf-8").decode(dictionary.dic);
+    prontoPromise = new Promise((resolve, reject) => {
+        wordsPt.init({ removeNames: true }, (err) => {
+            if (err) {
+                console.error("[DICIONÁRIO] Falha a inicializar words-pt:", err);
+                return reject(err);
+            }
 
-    let linhas = conteudoDic
-        .split("\n")
-        .map((linha) => linha.trim())
-        .filter(Boolean);
+            // Construir lista para "palavra principal":
+            //   - 5 a 9 letras (suficiente para formar várias, sem ser impossível)
+            //   - sem hífenes nem outras coisas estranhas
+            const todas = wordsPt.getArray();
+            palavrasPrincipais = todas.filter((p) => {
+                if (typeof p !== "string") return false;
+                if (p.length < 6) return false;
+                return /^[a-zà-úçãõâêôéíóú]+$/i.test(p);
+            });
 
-    if (linhas.length > 0 && /^\d+$/.test(linhas[0])) {
-        linhas = linhas.slice(1);
-    }
+            if (palavrasPrincipais.length === 0) {
+                return reject(new Error("Nenhuma palavra adequada encontrada"));
+            }
 
-    palavrasCache = linhas
-        .map((linha) => linha.toLowerCase().split("/")[0].trim())
-        .filter((palavra) => palavra.length >= 4)
-        .filter((palavra) => /^[a-zà-úçãõâêô]+$/i.test(palavra));
+            console.log(`[DICIONÁRIO] words-pt pronto. ${todas.length} palavras totais, ${palavrasPrincipais.length} candidatas a principal.`);
+            resolve();
+        });
+    });
 
-    if (palavrasCache.length === 0) {
-        throw new Error("Nenhuma palavra válida encontrada no dicionário");
-    }
-
-    return palavrasCache;
+    return prontoPromise;
 }
 
 async function palavraAleatoria() {
-    const palavras = await carregarPalavras();
-
-
-    const palavra = palavras[Math.floor(Math.random() * palavras.length)];
-    const palavra2 = palavra.toString();
-
-    return palavra2;
+    await inicializar();
+    const palavra = palavrasPrincipais[Math.floor(Math.random() * palavrasPrincipais.length)];
+    return palavra.toString().toLowerCase();
 }
 
-module.exports = { palavraAleatoria };
+async function existePalavra(palavra) {
+    if (typeof palavra !== "string") return false;
+    const limpa = palavra.trim().toLowerCase();
+    if (!limpa) return false;
+    if (!/^[a-zà-úçãõâêôéíóú]+$/i.test(limpa)) return false;
+
+    await inicializar();
+    return wordsPt.isWord(limpa);
+}
+
+// Pré-aquecer no arranque do módulo (não bloqueia o require, mas inicia em background)
+inicializar().catch(() => {
+    // erro já loggado dentro
+});
+
+module.exports = { palavraAleatoria, existePalavra };

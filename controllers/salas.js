@@ -1,4 +1,4 @@
-const { palavraAleatoria } = require("./palavras");
+const { palavraAleatoria, existePalavra } = require("./palavras");
 const User = require("../models/Users");
 
 const salas = {};
@@ -222,12 +222,18 @@ async function verificarPalavra(io, socket, texto) {
     if (!tentativa) {
         valida = false;
         motivo = "Palavra vazia";
+    } else if (tentativa.length < 3) {
+        valida = false;
+        motivo = "Palavra demasiado curta (mínimo 3 letras)";
     } else if (palavrasJaUsadas.includes(tentativa)) {
         valida = false;
         motivo = "Palavra repetida";
     } else if (!podeFormarPalavra(tentativa, sala.palavraPrincipal)) {
         valida = false;
         motivo = "Não pode ser formada com a palavra principal";
+    } else if (!(await existePalavra(tentativa))) {
+        valida = false;
+        motivo = "Essa palavra não existe no dicionário";
     }
 
     if (sala.pontuacoes[socket.id] == null) {

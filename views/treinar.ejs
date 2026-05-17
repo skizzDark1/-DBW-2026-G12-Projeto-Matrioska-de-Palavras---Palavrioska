@@ -13,18 +13,18 @@
 
 
 </head>
-<body data-tipo="singleplayer">
+<body data-tipo="treino">
 <%- include('menu_bar') %>
 
 <div class="pagina">
     <div class="topo-info">
         <div class="pontuacao-topo">
-            A sua pontuação atual: <span id="pontuacao-atual">90</span> pts
+            A sua pontuação atual: <span id="pontuacao-atual">0</span> pts
         </div>
 
         <div class="tempo-topo">
             <div class="tempo-icone">🕒</div>
-            <span id="tempo-atual">1:20</span>
+            <span id="tempo-atual">1:30</span>
         </div>
     </div>
 
@@ -39,7 +39,7 @@
                     Mudar palavra atual
                 </button>
 
-                <button class="btn-treino btn-verde" onclick="iniciarTreino()">
+                <button id="btn-tempo" class="btn-treino btn-verde" onclick="alternarTempo()">
                     Ativar tempo
                 </button>
             </aside>
@@ -77,9 +77,7 @@
         </div>
     </main>
 </div>
-<script src="/js/treinar.js"></script>
-<script src="/socket.io/socket.io.js"></script>
 <script src="/js/jogo.js"></script>
-<script src="/js/palavraAleatoria.js"></script>
+<script src="/js/treinar.js"></script>
 </body>
 </html>

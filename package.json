@@ -12,7 +12,6 @@
   "dependencies": {
     "bcrypt": "^6.0.0",
     "connect-mongo": "^6.0.0",
-    "dictionary-pt": "^4.0.0",
     "dotenv": "^17.4.2",
     "ejs": "^5.0.1",
     "express": "^5.2.1",
@@ -22,6 +21,7 @@
     "multer": "^2.1.1",
     "nodemon": "^3.1.14",
     "sharp": "^0.34.5",
-    "socket.io": "^4.8.3"
+    "socket.io": "^4.8.3",
+    "words-pt": "^1.0.24"
   }
 }
