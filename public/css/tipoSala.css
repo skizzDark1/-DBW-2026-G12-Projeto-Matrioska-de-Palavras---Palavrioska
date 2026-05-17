@@ -137,3 +137,30 @@ body {
     }
 
 }
+@media (max-width: 480px) {
+    .pagina-tipo {
+        padding: 14px;
+    }
+
+    .titulo-tipo {
+        font-size: 1.6rem;
+    }
+
+    .grade-opcoes {
+        gap: 18px;
+    }
+
+    .card-opcao {
+        width: 100%;
+        max-width: 280px;
+        height: 200px;
+    }
+
+    .titulo-card {
+        font-size: 1.2rem;
+    }
+
+    .icone svg {
+        height: 80px;
+    }
+}

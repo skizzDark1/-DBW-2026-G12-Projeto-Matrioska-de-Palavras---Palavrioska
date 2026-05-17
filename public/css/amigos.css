@@ -94,6 +94,7 @@ body {
     padding: 0 16px 0 54px;
     font-size: 18px;
     font-family: "Poppins", sans-serif;
+    box-sizing: border-box;
 }
 
 .icone-pesquisa {
@@ -198,5 +199,68 @@ body {
 
     .titulo {
         font-size: 28px;
+    }
+}
+@media (max-width: 480px) {
+    .pagina-amigos {
+        padding: 14px;
+    }
+
+    .painel-amigos {
+        padding: 18px 14px;
+    }
+
+    .conteudo-amigos {
+        gap: 22px;
+    }
+
+    .amigo-item {
+        gap: 12px;
+    }
+
+    .amigo-icone {
+        width: 48px;
+        height: 48px;
+    }
+
+    .amigo-nome {
+        font-size: 18px;
+    }
+
+    .titulo {
+        font-size: 22px;
+    }
+
+    .subtitulo {
+        font-size: 18px;
+    }
+
+    .barra-pesquisa input {
+        font-size: 16px;
+        padding: 10px 14px 10px 38px;
+    }
+
+    .resultado-item .amigo-icone-mini {
+        width: 36px;
+        height: 36px;
+    }
+
+    .amigo-nome-mini {
+        font-size: 16px;
+    }
+
+    .btn-amigo {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+
+    .btn-adicionar {
+        font-size: 18px;
+    }
+
+    .sem-amigos {
+        margin-top: 30px;
+        font-size: 16px;
     }
 }

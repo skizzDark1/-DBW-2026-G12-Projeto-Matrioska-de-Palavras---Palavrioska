@@ -1,4 +1,3 @@
-// controllers/configController.js
 const bcrypt = require("bcrypt");
 const User = require("../models/Users");
 

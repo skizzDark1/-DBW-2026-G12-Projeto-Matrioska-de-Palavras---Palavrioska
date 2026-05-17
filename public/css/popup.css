@@ -287,3 +287,33 @@
 .btn-modo-encontrar:hover {
     opacity: 0.9;
 }
+@media (max-width: 480px) {
+    .popup-box {
+        width: 92vw;
+        padding: 22px 18px;
+    }
+
+    .popup-box h2 {
+        font-size: 1.3rem;
+    }
+
+    .popup-box p {
+        font-size: 14px;
+    }
+
+    .popup-box input,
+    .popup-box button {
+        font-size: 15px;
+    }
+
+    .btn-modo-encontrar {
+        padding: 10px 14px;
+        font-size: 15px;
+    }
+
+    .fechar {
+        font-size: 24px;
+        top: 8px;
+        right: 12px;
+    }
+}

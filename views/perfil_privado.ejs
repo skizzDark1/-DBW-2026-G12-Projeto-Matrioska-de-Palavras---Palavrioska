@@ -2,6 +2,7 @@
 <html lang="pt">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= username %> — Palavrioska</title>
     <link rel="stylesheet" href="/css/topbar.css">
     <link rel="stylesheet" href="/css/perfil.css">
@@ -11,14 +12,12 @@
 <body>
 <%- include('menu_bar') %>
 
-<main class="profile-page">
-    <div style="text-align: center; padding: 80px 20px;">
-        <img src="<%= avatar %>" alt="Avatar" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 24px; filter: blur(4px);">
-        <h1 style="font-size: 28px; color: #333; margin: 0 0 12px;"><%= username %></h1>
-        <p style="font-size: 18px; color: #6f5775; max-width: 420px; margin: 0 auto;">
-            🔒 Este perfil é privado.
-        </p>
-        <p style="font-size: 14px; color: #999; margin-top: 12px;">
+<main class="perfil-privado-page">
+    <div class="perfil-privado-card">
+        <img src="<%= avatar %>" alt="Avatar" class="perfil-privado-avatar">
+        <h1 class="perfil-privado-username"><%= username %></h1>
+        <p class="perfil-privado-mensagem">🔒 Este perfil é privado.</p>
+        <p class="perfil-privado-nota">
             Só os amigos deste utilizador podem ver o perfil.
         </p>
     </div>

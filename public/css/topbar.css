@@ -34,45 +34,208 @@
     flex-wrap: wrap;
 }
 .brand {
-      margin: 0;
-      display: flex;
-      align-items: center;
-      line-height: 1;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.brand img {
+    display: block;
+    height: clamp(52px, 5vw, 78px);
+    width: auto;
+    object-fit: contain;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.nav a {
+    text-decoration: none;
+    color: #161616;
+    background: rgba(255,255,255,0.48);
+    border: 1.8px solid rgba(95,71,103,0.45);
+    border-radius: 999px;
+    padding: 12px 20px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    transition: 0.22s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 110px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+}
+
+.nav a:hover {
+    background: var(--btn-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+}
+/* === Hamburger button (escondido por defeito em desktop) ============= */
+.hamburger-btn {
+    display: none;
+    background: transparent;
+    border: 1.8px solid rgba(95,71,103,0.45);
+    border-radius: 12px;
+    width: 52px;
+    height: 52px;
+    cursor: pointer;
+    padding: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    z-index: 30;
+}
+
+.hamburger-btn span {
+    display: block;
+    width: 26px;
+    height: 3px;
+    background: #5f4767;
+    border-radius: 2px;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.hamburger-btn.aberto span:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+}
+
+.hamburger-btn.aberto span:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburger-btn.aberto span:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+}
+
+.nav-backdrop {
+    display: none;
+}
+
+/* === Responsive: tablet & telemóvel ============================ */
+@media (max-width: 900px) {
+    .topbar {
+        padding: 14px 18px !important;
+        gap: 14px !important;
+        flex-wrap: nowrap !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
     }
 
-    .brand img {
-      display: block;
-      height: clamp(52px, 5vw, 78px);
-      width: auto;
-      object-fit: contain;
+    .brand {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        margin: 0 !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
     }
 
+    .hamburger-btn {
+        display: flex;
+    }
+
+    /* O nav desliza da direita como um drawer */
     .nav {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 78vw;
+        max-width: 340px;
+        background: #ecbdf2 !important;
+        backdrop-filter: blur(20px);
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 14px !important;
+        padding: 90px 22px 24px !important;
+        box-shadow: -8px 0 24px rgba(0,0,0,0.18);
+        transform: translateX(100%);
+        transition: transform 0.28s ease;
+        z-index: 9998;
+        margin: 0 !important;
+    }
+
+    .nav.nav-aberto {
+        transform: translateX(0);
     }
 
     .nav a {
-      text-decoration: none;
-      color: #161616;
-      background: rgba(255,255,255,0.48);
-      border: 1.8px solid rgba(95,71,103,0.45);
-      border-radius: 999px;
-      padding: 12px 20px;
-      font-size: 0.98rem;
-      font-weight: 600;
-      transition: 0.22s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 110px;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+        display: flex !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 14px 18px !important;
+        font-size: 1.05rem !important;
+        justify-content: center !important;
+        text-align: center !important;
     }
 
-    .nav a:hover {
-      background: var(--btn-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+    .nav-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+        z-index: 9997;
     }
+
+    .nav-backdrop.visivel {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .hamburger-btn.aberto {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        z-index: 9999;
+        background: #ecbdf2;
+    }
+}
+
+@media (max-width: 480px) {
+    .topbar {
+        padding: 10px 12px;
+        gap: 10px;
+        justify-content: space-between !important;
+        align-items: center !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .brand {
+        flex: 0 0 auto !important;
+        margin: 0 !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+
+    .brand img {
+        height: 44px;
+        max-width: 60vw;
+    }
+
+    .hamburger-btn {
+        flex: 0 0 auto;
+        width: 46px;
+        height: 46px;
+        margin-left: auto !important;
+    }
+
+    .hamburger-btn span {
+        width: 22px;
+    }
+
+    .nav {
+        width: 85vw;
+        padding: 80px 18px 20px;
+    }
+}

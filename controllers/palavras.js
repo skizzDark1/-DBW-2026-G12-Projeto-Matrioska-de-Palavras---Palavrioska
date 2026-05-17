@@ -28,7 +28,6 @@ function inicializar() {
                 return reject(new Error("Nenhuma palavra adequada encontrada"));
             }
 
-            console.log(`[DICIONÁRIO] words-pt pronto. ${todas.length} palavras totais, ${palavrasPrincipais.length} candidatas a principal.`);
             resolve();
         });
     });

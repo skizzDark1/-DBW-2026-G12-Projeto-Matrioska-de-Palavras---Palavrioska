@@ -191,11 +191,6 @@ body {
 }
 
 @media (max-width: 1100px) {
-    .topbar {
-        flex-direction: column;
-        gap: 20px;
-    }
-
     .menu {
         gap: 14px;
     }
@@ -241,4 +236,44 @@ body {
         height: 80px;
         font-size: 1.9rem;
     }
+}
+@media (max-width: 480px) {
+    .page {
+        margin-top: 30px;
+        padding: 0 12px 20px;
+    }
+
+    .card {
+        padding: 40px 18px 30px;
+    }
+
+    .card h1 {
+        font-size: 1.8rem;
+        margin-bottom: 40px;
+    }
+
+    .modes {
+        gap: 28px;
+        margin-bottom: 40px;
+    }
+
+    .mode-btn {
+        width: 100%;
+        max-width: 280px;
+        height: 64px;
+        font-size: 1.4rem;
+    }
+
+    .icon {
+        height: 90px;
+        margin-bottom: 24px;
+    }
+
+    .single-icon { width: 90px; }
+    .single-icon .head { width: 36px; height: 36px; }
+    .single-icon .body { width: 76px; height: 42px; }
+
+    .multi-icon { width: 110px; }
+    .multi-icon .person .head { width: 32px; height: 32px; }
+    .multi-icon .person .body { width: 64px; height: 38px; }
 }

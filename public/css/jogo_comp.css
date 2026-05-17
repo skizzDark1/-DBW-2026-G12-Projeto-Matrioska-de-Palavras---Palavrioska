@@ -399,3 +399,203 @@ body.jogo-bloqueado .acoes button {
     font-size: 11px;
     color: #999;
 }
+@media (max-width: 900px) {
+    .pagina {
+        padding: 14px;
+        margin: 0 auto;
+    }
+
+    .game-layout {
+        flex-direction: column;
+        gap: 20px;
+        align-items: stretch;
+    }
+
+    .sidebar-coluna,
+    .sidebar-ranking {
+        margin-left: 0 !important;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .sidebar-ranking {
+        padding: 18px 20px;
+        min-height: auto;
+    }
+
+    .painel-jogo {
+        min-height: auto;
+        padding: 18px;
+        width: 100% !important;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .painel-topo {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .timer-box {
+        justify-self: center !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 14px;
+        font-size: 24px;
+    }
+
+    .timer-icone {
+        width: 40px;
+        height: 40px;
+    }
+
+    .titulo-centro {
+        font-size: 1.5rem;
+    }
+
+    .caixa-palavra-principal {
+        margin-bottom: 20px;
+    }
+
+    .palavra-principal-box {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        padding: 16px 24px;
+        box-sizing: border-box;
+    }
+
+    #palavra-principal {
+        font-size: 36px;
+    }
+
+    /* Reduzir espaço vazio quando a área de palavras está vazia */
+    .area-palavras {
+        min-height: 80px;
+    }
+
+    .zona-input {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .zona-input input {
+        font-size: 18px;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .acoes {
+        margin-top: 12px;
+        width: 100%;
+    }
+
+    .acoes button {
+        width: 100%;
+        font-size: 17px;
+        box-sizing: border-box;
+    }
+
+    .popup-preparacao-box {
+        width: 92vw;
+        padding: 20px 22px;
+        border-radius: 24px;
+    }
+
+    .popup-preparacao-inner {
+        border-radius: 40px;
+        min-height: 220px;
+        padding: 20px;
+    }
+
+    /* Estatísticas no topo (⭐ pontos / 🎯 ronda) reduzir tamanho */
+    .stat {
+        font-size: 18px;
+    }
+
+    /* Dar a input e botão um painel cinzento próprio em mobile,
+       já que estão FORA do .painel-jogo no HTML mas precisam de
+       ficar visualmente unidos a ele */
+    .game-column {
+        background: #ececec;
+        border-radius: 6px;
+        box-shadow: 0 0 0 2px rgba(0,0,0,0.08);
+        padding: 18px;
+        box-sizing: border-box;
+    }
+
+    /* O painel-jogo dentro do game-column já não precisa de fundo próprio */
+    .game-column .painel-jogo {
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        margin-bottom: 16px;
+    }
+
+    .zona-input,
+    .acoes {
+        margin-left: 0;
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .pagina {
+        padding: 10px;
+    }
+
+    .painel-topo {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .timer-box {
+        justify-content: space-between;
+    }
+
+    .titulo-centro {
+        font-size: 1.1rem;
+        text-align: center;
+    }
+
+    .palavra-principal-box {
+        padding: 14px 18px;
+    }
+
+    #palavra-principal {
+        font-size: 28px;
+        word-break: break-all;
+    }
+
+    .zona-input label {
+        font-size: 14px;
+    }
+
+    .zona-input input {
+        font-size: 16px; /* 16px evita zoom automático no iOS */
+        padding: 12px 14px;
+    }
+
+    .sidebar-ranking {
+        padding: 14px 16px;
+    }
+
+    .codigo-sala-valor {
+        font-size: 22px;
+        letter-spacing: 1px;
+    }
+
+    .popup-preparacao-titulo {
+        font-size: 1.6rem;
+    }
+
+    .popup-preparacao-count {
+        font-size: 4rem;
+    }

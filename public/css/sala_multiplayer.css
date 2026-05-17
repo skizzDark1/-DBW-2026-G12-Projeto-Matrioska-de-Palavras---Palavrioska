@@ -132,11 +132,6 @@ body {
 }
 
 @media (max-width: 900px) {
-    .topbar {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
     .nav-buttons {
         justify-content: flex-start;
     }
@@ -145,5 +140,30 @@ body {
         padding-top: 60px;
         min-height: auto;
         gap: 40px;
+    }
+}
+
+@media (max-width: 480px) {
+    .pagina-sala {
+        padding: 14px;
+    }
+
+    .painel-sala {
+        padding: 18px 16px;
+    }
+
+    .painel-sala h2 {
+        font-size: 1.4rem;
+    }
+
+    .opcoes-sala {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .btn-sala {
+        width: 100%;
+        height: 56px;
+        font-size: 16px;
     }
 }

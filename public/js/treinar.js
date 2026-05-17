@@ -1,5 +1,3 @@
-// public/js/treinar.js
-// Modo treino — totalmente local. Sem socket.io, sem estatísticas guardadas.
 
 const DURACAO_TREINO = 90; // segundos
 

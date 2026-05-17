@@ -1,18 +1,77 @@
-
-
 <header class="topbar">
-<div class="brand">
-    <a href="/Palavrioska">
-    <img src="/img/logo.png" alt="Palavrioska">
-    </a>
-</div>
+    <div class="brand">
+        <a href="/Palavrioska">
+            <img src="/img/logo.png" alt="Palavrioska">
+        </a>
+    </div>
 
-<nav class="nav">
-<a href="/jogar">Jogar</a>
-<a href="/treinar">Treinar</a>
-<a href="/perfil">Perfil</a>
-<a href="/configuracoes">Configurações</a>
-    <a href="<%= loggedIn === 'Logout' ? '/logout' : '/login' %>">
-        <%= loggedIn %>
-    </a></nav>
+    <button class="hamburger-btn" type="button" aria-label="Abrir menu" onclick="toggleMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav class="nav" id="nav-menu">
+        <a href="/jogar">Jogar</a>
+        <a href="/treinar">Treinar</a>
+        <a href="/perfil">Perfil</a>
+        <a href="/configuracoes">Configurações</a>
+        <a href="<%= loggedIn === 'Logout' ? '/logout' : '/login' %>">
+            <%= loggedIn %>
+        </a>
+    </nav>
+
+    <div class="nav-backdrop" id="nav-backdrop" onclick="toggleMenu()"></div>
 </header>
+
+<script>
+    (function () {
+        const MOBILE_BREAKPOINT = 900;
+        const nav = document.getElementById("nav-menu");
+        const backdrop = document.getElementById("nav-backdrop");
+        const header = document.querySelector(".topbar");
+        if (!nav || !header) return;
+
+        // Em mobile, move nav e backdrop para body (escapam de overflow:hidden)
+        // Em desktop, garante que ficam dentro do header
+        function ajustarLocalizacao() {
+            const ehMobile = window.innerWidth <= MOBILE_BREAKPOINT;
+
+            if (ehMobile) {
+                if (nav.parentElement !== document.body) {
+                    document.body.appendChild(nav);
+                }
+                if (backdrop && backdrop.parentElement !== document.body) {
+                    document.body.appendChild(backdrop);
+                }
+            } else {
+                if (nav.parentElement !== header) {
+                    header.appendChild(nav);
+                }
+                if (backdrop && backdrop.parentElement !== header) {
+                    header.appendChild(backdrop);
+                }
+                // Garantir estado fechado quando voltamos a desktop
+                nav.classList.remove("nav-aberto");
+                if (backdrop) backdrop.classList.remove("visivel");
+                document.body.style.overflow = "";
+                const btn = document.querySelector(".hamburger-btn");
+                if (btn) btn.classList.remove("aberto");
+            }
+        }
+
+        ajustarLocalizacao();
+        window.addEventListener("resize", ajustarLocalizacao);
+    })();
+
+    function toggleMenu() {
+        const nav = document.getElementById("nav-menu");
+        const backdrop = document.getElementById("nav-backdrop");
+        const btn = document.querySelector(".hamburger-btn");
+        if (!nav) return;
+        const ativo = nav.classList.toggle("nav-aberto");
+        if (backdrop) backdrop.classList.toggle("visivel", ativo);
+        if (btn) btn.classList.toggle("aberto", ativo);
+        document.body.style.overflow = ativo ? "hidden" : "";
+    }
+</script>

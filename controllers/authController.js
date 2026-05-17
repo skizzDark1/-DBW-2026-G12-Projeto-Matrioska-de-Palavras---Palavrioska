@@ -2,7 +2,7 @@ const bcrypt = require("bcrypt");
 const User = require("../models/Users");
 
 exports.mostrarRegisto = (req, res) => {
-    res.render("registar", { erro: null });
+    res.render("register", { erro: null });
 };
 
 exports.registar = async (req, res) => {
@@ -10,7 +10,7 @@ exports.registar = async (req, res) => {
         const { nome, email, password } = req.body;
 
         if (!nome || !email || !password) {
-            return res.render("registar", {
+            return res.render("register", {
                 erro: "Preenche todos os campos."
             });
         }
@@ -18,7 +18,7 @@ exports.registar = async (req, res) => {
         const existe = await User.findOne({ email });
 
         if (existe) {
-            return res.render("registar", {
+            return res.render("register", {
                 erro: "Este email já está registado."
             });
         }
@@ -36,7 +36,7 @@ exports.registar = async (req, res) => {
     } catch (err) {
         console.error(err);
 
-        res.render("registar", {
+        res.render("register", {
             erro: "Erro ao criar conta."
         });
     }

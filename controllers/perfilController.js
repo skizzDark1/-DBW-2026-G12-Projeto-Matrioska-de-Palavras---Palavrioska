@@ -1,4 +1,3 @@
-
 const multer = require("multer");
 const sharp = require("sharp");
 const User = require("../models/Users");
@@ -38,11 +37,21 @@ async function processarAvatar(buffer) {
 
 // --- Helper partilhado: monta o objeto que o view consome --------------------
 
-function construirDadosPerfil(user) {
+async function construirDadosPerfil(user) {
     const stats = user.stats || {};
     const amigos = user.amigos || [];
 
     const score = stats.totalScore || 0;
+
+    // Calcular ranking: posição entre todos os utilizadores (1 = melhor)
+    // Utilizadores empatados ficam todos com a mesma posição.
+    const melhores = await User.countDocuments({
+        "stats.totalScore": { $gt: score }
+    });
+    const totalUsers = await User.countDocuments({});
+    const rankingPos = melhores + 1;
+    const rankingTexto = score === 0 ? "—" : `${rankingPos}`;
+
     const gamesPlayed = stats.gamesPlayed || 0;
     const correctAnswers = stats.validWords || 0;
     const wrongAnswers = stats.invalidWords || 0;
@@ -99,7 +108,7 @@ function construirDadosPerfil(user) {
             bestStreak: stats.wins || 0,
             avgCorrectPerGame,
             avgTimePerGame,
-            ranking: "-",
+            ranking: rankingTexto,
             level,
             lastPlayed: user.updatedAt
                 ? new Date(user.updatedAt).toLocaleDateString("pt-PT")
@@ -121,7 +130,7 @@ const getPerfil = async (req, res) => {
             .lean();
         if (!user) return res.status(404).send("Utilizador não encontrado");
 
-        const { userView, wordStats } = construirDadosPerfil(user);
+        const { userView, wordStats } = await construirDadosPerfil(user);
 
         res.render("perfil", {
             user: userView,
@@ -166,7 +175,7 @@ const getPerfilDe = async (req, res) => {
             });
         }
 
-        const { userView, wordStats } = construirDadosPerfil(user);
+        const { userView, wordStats } = await construirDadosPerfil(user);
 
         // Estatísticas escondidas → zerar campos visíveis para qualquer pessoa (incluindo amigos)
         if (cfg.mostrarEstatisticas === false) {
@@ -182,6 +191,7 @@ const getPerfilDe = async (req, res) => {
             userView.avgTimePerGame = 0;
             userView.level = 1;
             userView.lastPlayed = "—";
+            userView.ranking = "—";
             wordStats.values = [0, 0, 0, 0];
         }
 

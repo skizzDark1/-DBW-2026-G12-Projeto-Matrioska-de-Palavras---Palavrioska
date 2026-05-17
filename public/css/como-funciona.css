@@ -121,3 +121,27 @@ body {
         font-size: 1.8rem;
     }
 }
+@media (max-width: 480px) {
+    .pagina-help {
+        padding: 14px;
+    }
+
+    .painel-help {
+        padding: 18px;
+    }
+
+    .painel-help h1 {
+        font-size: 1.6rem;
+    }
+
+    .painel-help h2 {
+        font-size: 1.2rem;
+        margin-top: 22px;
+    }
+
+    .painel-help p,
+    .painel-help li {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}

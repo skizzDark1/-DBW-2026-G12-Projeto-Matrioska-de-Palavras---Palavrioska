@@ -34,10 +34,8 @@ app.use(sessionMiddleware);
 io.engine.use(sessionMiddleware);
 
 const indexRoutes = require("./routes/index");
-const authRoutes = require("./routes/authRoutes");
 
 app.use("/", indexRoutes);
-app.use("/", authRoutes);
 
 io.on("connection", (socket) => {
 
