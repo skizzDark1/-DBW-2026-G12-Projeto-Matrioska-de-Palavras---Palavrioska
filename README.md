@@ -40,10 +40,6 @@ Projeto desenvolvido no âmbito da unidade curricular de **Desenvolvimento Basea
    node app.js
    ```
 
-   Ou em modo de desenvolvimento (com reload automático):
-   ```bash
-   npx nodemon app.js
-   ```
 
 5. **Abrir no browser**
 

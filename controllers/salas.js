@@ -2,11 +2,17 @@ const { palavraAleatoria, existePalavra } = require("./palavras");
 const User = require("../models/Users");
 
 const salas = {};
-const DURACAO_RONDA = 90;          // competitivo
-const DURACAO_RONDA_CLASSICO = 180; // clássico — mais tempo, sem pressão
 
-function duracaoRondaPara(modo) {
-    return modo === "classico" ? DURACAO_RONDA_CLASSICO : DURACAO_RONDA;
+// Duração da ronda depende do modo E da dificuldade.
+// Mais difícil → menos tempo (mais pressão).
+const DURACOES = {
+    competitivo: { facil: 180, medio: 120, dificil: 60,  aleatorio: 90  },
+    classico:    { facil: 300, medio: 240, dificil: 120, aleatorio: 180 }
+};
+
+function duracaoRondaPara(modo, dificuldade = "aleatorio") {
+    const tabela = DURACOES[modo] || DURACOES.competitivo;
+    return tabela[dificuldade] || tabela.aleatorio;
 }
 
 function novaEstatisticaJogador() {
@@ -20,18 +26,19 @@ function novaEstatisticaJogador() {
 
 async function criarSala(config = {}) {
     const modo = config.modo === "classico" ? "classico" : "competitivo";
+    const dificuldade = config.dificuldade || "aleatorio";
     return {
         codigo: config.codigo || "",
         privacidade: config.privacidade || "privada",
         modo,
         maxJogadores: Number(config.maxJogadores) || 6,
-        dificuldade: config.dificuldade || "aleatorio",
+        dificuldade,
 
         numeroRondas: Number(config.numeroRondas) || 3,
         rondaAtual: 0,
         jogoTerminado: false,
 
-        palavraPrincipal: (await palavraAleatoria()).toLowerCase(),
+        palavraPrincipal: (await palavraAleatoria(dificuldade)).toLowerCase(),
         palavrasUsadas: [],                  // global (modo competitivo)
         palavrasUsadasPorJogador: {},        // {socketId: [...]} (modo clássico)
         jogadores: [],
@@ -42,7 +49,7 @@ async function criarSala(config = {}) {
         estatisticasJogadores: {},
         inicioJogo: null,
         estatisticasGuardadas: false,
-        tempoRestante: duracaoRondaPara(modo),
+        tempoRestante: duracaoRondaPara(modo, dificuldade),
         temporizador: null,
         ativa: false
     };
@@ -78,13 +85,13 @@ async function iniciarRonda(io, codigoSala) {
     }
 
     sala.rondaAtual += 1;
-    sala.palavraPrincipal = (await palavraAleatoria()).toLowerCase();
+    sala.palavraPrincipal = (await palavraAleatoria(sala.dificuldade)).toLowerCase();
     sala.palavrasUsadas = [];
     // Limpar listas privadas de cada jogador no início de uma nova ronda
     for (const sid of Object.keys(sala.palavrasUsadasPorJogador)) {
         sala.palavrasUsadasPorJogador[sid] = [];
     }
-    sala.tempoRestante = duracaoRondaPara(sala.modo);
+    sala.tempoRestante = duracaoRondaPara(sala.modo, sala.dificuldade);
     sala.ativa = false;
 
     io.to(codigoSala).emit("nova_palavra", sala.palavraPrincipal);

@@ -424,7 +424,7 @@ body.jogo-bloqueado .acoes button {
     }
 
     .painel-jogo {
-        min-height: auto;
+        min-height: 400px;
         padding: 18px;
         width: 100% !important;
         max-width: 100%;
