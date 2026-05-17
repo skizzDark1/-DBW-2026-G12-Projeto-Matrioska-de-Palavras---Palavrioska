@@ -52,15 +52,8 @@ const LoginPost = async (req, res) => {
             username: user.username,
             email: user.email,
             joinedAt: user.createdAt,
-            score: user.stats.score,
-            gamesPlayed: user.stats.gamesPlayed,
-            correctAnswers: user.stats.correctAnswers,
-            wrongAnswers: user.stats.wrongAnswers,
-            accuracy: user.stats.accuracy,
-            errorRate: user.stats.errorRate,
-            playTimeMinutes: user.stats.playTimeMinutes,
-            friends: user.friends,
-            avatar: user.avatar
+            avatar: user.avatar,
+            configuracoes: user.configuracoes || {}
         };
 
         res.redirect("/Palavrioska");

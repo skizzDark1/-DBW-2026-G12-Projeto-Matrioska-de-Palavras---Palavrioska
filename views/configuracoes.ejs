@@ -16,53 +16,81 @@
 
 <div class="pagina">
 
+    <% if (mensagem) { %>
+        <div class="alerta alerta-sucesso">
+            <% if (mensagem === "guardado") { %>Configurações guardadas.<% } %>
+            <% if (mensagem === "credenciais_alteradas") { %>Credenciais alteradas com sucesso.<% } %>
+        </div>
+    <% } %>
+
+    <% if (erro) { %>
+        <div class="alerta alerta-erro">
+            <% if (erro === "password_obrigatoria") { %>Tens de inserir a tua palavra-passe atual.<% } %>
+            <% if (erro === "password_errada") { %>Palavra-passe atual incorreta.<% } %>
+            <% if (erro === "email_atual_errado") { %>O email atual não bate certo.<% } %>
+            <% if (erro === "email_em_uso") { %>Esse email já está em uso.<% } %>
+            <% if (erro === "username_curto") { %>O username tem de ter pelo menos 3 caracteres.<% } %>
+            <% if (erro === "username_em_uso") { %>Esse username já está em uso.<% } %>
+            <% if (erro === "password_curta") { %>A nova palavra-passe deve ter pelo menos 4 caracteres.<% } %>
+            <% if (erro === "erro_geral") { %>Ocorreu um erro. Tenta novamente.<% } %>
+        </div>
+    <% } %>
+
     <div id="pagina-config" class="painel">
-        <div class="secao">
-            <h2>· Configurações do jogo</h2>
+        <form action="/configuracoes" method="POST">
+            <input type="hidden" name="acao" value="guardar">
 
-            <div class="linha">
-                <input type="checkbox" id="musicaJogo" name="musicaJogo" <%= configuracoes?.musicaJogo ? 'checked' : '' %>>
-                <label for="musicaJogo">Música do Jogo</label>
+            <div class="secao">
+                <h2>· Configurações do jogo</h2>
+
+                <div class="linha">
+                    <input type="checkbox" id="musicaJogo" name="musicaJogo" <%= configuracoes.musicaJogo ? 'checked' : '' %>>
+                    <label for="musicaJogo">Música do Jogo</label>
+                </div>
+
+                <div class="linha">
+                    <input type="checkbox" id="corFavoritaAtiva" name="corFavoritaAtiva" <%= configuracoes.corFavoritaAtiva ? 'checked' : '' %>>
+                    <label for="corFavoritaAtiva">Cor Favorita</label>
+
+                    <label for="corFavorita" class="cor-preview" id="previewCor"></label>
+                    <input
+                            class="color-input-hidden"
+                            type="color"
+                            id="corFavorita"
+                            name="corFavorita"
+                            value="<%= configuracoes.corFavorita %>"
+                    >
+                </div>
+
+                <div class="linha">
+                    <input type="checkbox" id="entradaSalasPrivadas" name="entradaSalasPrivadas" <%= configuracoes.entradaSalasPrivadas ? 'checked' : '' %>>
+                    <label for="entradaSalasPrivadas">Entrada em salas privadas</label>
+                </div>
             </div>
 
-            <div class="linha">
-                <input type="checkbox" id="corFavoritaAtiva" name="corFavoritaAtiva" <%= configuracoes?.corFavoritaAtiva ? 'checked' : '' %>>
-                <label for="corFavoritaAtiva">Cor Favorita</label>
+            <div class="secao">
+                <h2>· Privacidade</h2>
 
-                <label for="corFavorita" class="cor-preview" id="previewCor"></label>
-                <input
-                        class="color-input-hidden"
-                        type="color"
-                        id="corFavorita"
-                        name="corFavorita"
-                        value="<%= configuracoes?.corFavorita || '#f5ec31' %>"
-                >
+                <div class="linha">
+                    <input type="checkbox" id="perfilPublico" name="perfilPublico" <%= configuracoes.perfilPublico ? 'checked' : '' %>>
+                    <label for="perfilPublico">Perfil público</label>
+                </div>
+
+                <div class="linha">
+                    <input type="checkbox" id="permitirMultijogador" name="permitirMultijogador" <%= configuracoes.permitirMultijogador ? 'checked' : '' %>>
+                    <label for="permitirMultijogador">Permitir jogo Multijogador</label>
+                </div>
+
+                <div class="linha">
+                    <input type="checkbox" id="mostrarEstatisticas" name="mostrarEstatisticas" <%= configuracoes.mostrarEstatisticas ? 'checked' : '' %>>
+                    <label for="mostrarEstatisticas">Mostrar estatísticas publicamente</label>
+                </div>
             </div>
 
-            <div class="linha">
-                <input type="checkbox" id="entradaSalasPrivadas" name="entradaSalasPrivadas" <%= configuracoes?.entradaSalasPrivadas ? 'checked' : '' %>>
-                <label for="entradaSalasPrivadas">Entrada em salas privadas</label>
+            <div class="secao">
+                <button type="submit" class="btn btn-verde">Guardar configurações</button>
             </div>
-        </div>
-
-        <div class="secao">
-            <h2>· Privacidade</h2>
-
-            <div class="linha">
-                <input type="checkbox" id="perfilPublico" name="perfilPublico" <%= configuracoes?.perfilPublico ? 'checked' : '' %>>
-                <label for="perfilPublico">Perfil público</label>
-            </div>
-
-            <div class="linha">
-                <input type="checkbox" id="permitirMultijogador" name="permitirMultijogador" <%= configuracoes?.permitirMultijogador ? 'checked' : '' %>>
-                <label for="permitirMultijogador">Permitir jogo Multijogador</label>
-            </div>
-
-            <div class="linha">
-                <input type="checkbox" id="mostrarEstatisticas" name="mostrarEstatisticas" <%= configuracoes?.mostrarEstatisticas ? 'checked' : '' %>>
-                <label for="mostrarEstatisticas">Mostrar estatísticas publicamente</label>
-            </div>
-        </div>
+        </form>
 
         <div class="secao">
             <h2>· Conta</h2>
@@ -83,16 +111,19 @@
         <h2>Alterar credenciais da Conta</h2>
 
         <form action="/configuracoes" method="POST" class="form-credenciais">
-            <input type="email" name="emailAtual" placeholder="Antigo email">
+            <input type="hidden" name="acao" value="credenciais">
+
+            <input type="email" name="emailAtual" placeholder="Email atual (só se mudar email)">
 
             <input type="email" name="novoEmail" placeholder="Novo email">
 
             <input type="text" name="novoUsername" placeholder="Novo Username">
-            <div class="ajuda">ⓘ Apenas pode mudar de username a cada 30 dias.</div>
 
-            <input type="password" name="passwordAtual" placeholder="Antiga palavra-passe">
+            <input type="password" name="passwordAtual" placeholder="Palavra-passe atual (obrigatória)" required>
 
-            <input type="password" name="novaPassword" placeholder="Nova palavra-passe">
+            <input type="password" name="novaPassword" placeholder="Nova palavra-passe (opcional)">
+
+            <div class="ajuda">ⓘ A palavra-passe atual é obrigatória para qualquer alteração.</div>
 
             <div class="acoes">
                 <button type="submit" class="btn btn-verde">Alterar credenciais</button>
@@ -101,48 +132,51 @@
         </form>
     </div>
 
+    <div id="pagina-eliminar" class="painel hidden">
+        <div style="text-align: center; margin-top: 40px;">
 
-<div id="pagina-eliminar" class="painel hidden">
-    <div style="text-align: center; margin-top: 40px;">
+            <div style="font-size: 120px; color: #7b4aa8;">
+                <img class="avatar" src="<%= (user && user.avatar) || '/img/profile_vector.png' %>" alt="Avatar">
+            </div>
 
-        <div style="font-size: 120px; color: #7b4aa8;"> <img class="avatar" src="/img/profile_vector.png" alt="Avatar">
-        </div>
+            <h2 style="margin-top: 20px; text-decoration: none;">
+                Tem a certeza que deseja<br>
+                <span style="color: red;">eliminar</span> a sua conta de Palavrioska?
+            </h2>
 
-        <h2 style="margin-top: 20px; text-decoration: none;">
-            Tem a certeza que deseja<br>
-            <span style="color: red;">eliminar</span> a sua conta de Palavrioska?
-        </h2>
+            <p style="font-size: 22px; margin-top: 20px;">
+                Esta decisão será irreversível<br>
+                se desejar continuar.
+            </p>
 
-        <p style="font-size: 22px; margin-top: 20px;">
-            Esta decisão será irreversível<br>
-            se desejar continuar.
-        </p>
+            <div style="margin-top: 40px; display: flex; justify-content: center; gap: 20px;">
 
-        <div style="margin-top: 40px; display: flex; justify-content: center; gap: 20px;">
-
-            <button class="btn btn-verde" onclick="voltarConfig()">
-                Não, quero voltar!
-            </button>
-
-            <form action="/configuracoes" method="POST">
-                <button class="btn" style="background:#b8a6a6; color:white;">
-                    Sim, tenho a certeza.
+                <button class="btn btn-verde" onclick="voltarConfig()">
+                    Não, quero voltar!
                 </button>
-            </form>
 
+                <form action="/configuracoes" method="POST">
+                    <input type="hidden" name="acao" value="eliminar">
+                    <button type="submit" class="btn" style="background:#b8a6a6; color:white;">
+                        Sim, tenho a certeza.
+                    </button>
+                </form>
+
+            </div>
         </div>
     </div>
-</div>
 </div>
 
 <script>
     const colorInput = document.getElementById("corFavorita");
     const previewCor = document.getElementById("previewCor");
+
     function abrirEliminar() {
         document.getElementById("pagina-config").classList.add("hidden");
         document.getElementById("pagina-credenciais").classList.add("hidden");
         document.getElementById("pagina-eliminar").classList.remove("hidden");
     }
+
     function atualizarPreviewCor() {
         if (!colorInput || !previewCor) return;
         previewCor.style.background = colorInput.value;

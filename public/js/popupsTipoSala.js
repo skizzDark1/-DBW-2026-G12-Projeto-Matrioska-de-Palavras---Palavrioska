@@ -107,4 +107,8 @@ window.addEventListener("DOMContentLoaded", () => {
     if (erro === "sala_inexistente") {
         abrirPopupErro("Código Inválido")
     }
+
+    if (erro === "entrada_desativada") {
+        abrirPopupErro("Tens a entrada em salas privadas desativada nas configurações.");
+    }
 });

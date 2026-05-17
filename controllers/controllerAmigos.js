@@ -46,7 +46,12 @@ const amigosGet = async (req, res) => {
             const regex = new RegExp(escapeRegex(pesquisa), "i");
             const encontrados = await User.find({
                 username: regex,
-                _id: { $nin: Array.from(excluir) }
+                _id: { $nin: Array.from(excluir) },
+                // Esconder users que desligaram a opção de multijogador
+                $or: [
+                    { "configuracoes.permitirMultijogador": { $ne: false } },
+                    { "configuracoes.permitirMultijogador": { $exists: false } }
+                ]
             })
                 .select("username avatar")
                 .limit(20)

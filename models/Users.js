@@ -42,7 +42,13 @@ const userSchema = new mongoose.Schema({
     configuracoes: {
         tema: { type: String, default: "claro" },
         som: { type: Boolean, default: true },
-        musica: { type: Boolean, default: true }
+        musicaJogo: { type: Boolean, default: true },
+        corFavoritaAtiva: { type: Boolean, default: false },
+        corFavorita: { type: String, default: "#f5ec31" },
+        entradaSalasPrivadas: { type: Boolean, default: true },
+        perfilPublico: { type: Boolean, default: true },
+        permitirMultijogador: { type: Boolean, default: true },
+        mostrarEstatisticas: { type: Boolean, default: true }
     },
 
     amigos: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }]

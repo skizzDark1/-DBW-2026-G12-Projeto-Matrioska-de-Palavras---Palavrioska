@@ -104,6 +104,12 @@ const SalaPrivadaPost = (req, res) => {
         return res.redirect("/jogar/multiplayer/?erro=sala_invalida");
     }
 
+    // Respeitar a config: utilizador desligou entrada em salas privadas
+    if (req.session.user.configuracoes
+        && req.session.user.configuracoes.entradaSalasPrivadas === false) {
+        return res.redirect("/jogar/multiplayer/?erro=entrada_desativada");
+    }
+
     if (sala.jogadores.length >= sala.maxJogadores) {
         return res.redirect("/jogar/multiplayer/?erro=sala_cheia");
     }

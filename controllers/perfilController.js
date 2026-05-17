@@ -1,4 +1,4 @@
-// controllers/perfilController.js
+
 const multer = require("multer");
 const sharp = require("sharp");
 const User = require("../models/Users");
@@ -153,10 +153,37 @@ const getPerfilDe = async (req, res) => {
             .lean();
         if (!user) return res.status(404).send("Utilizador não encontrado");
 
-        const { userView, wordStats } = construirDadosPerfil(user);
-
+        const cfg = user.configuracoes || {};
         const amigosIds = (user.amigos || []).map(id => id.toString());
         const isFriend = amigosIds.includes(meuId.toString());
+
+        // Perfil privado → só amigos podem ver
+        if (cfg.perfilPublico === false && !isFriend) {
+            return res.render("perfil_privado", {
+                username: user.username,
+                avatar: user.avatar || "/img/profile_vector.png",
+                loggedIn: "Logout"
+            });
+        }
+
+        const { userView, wordStats } = construirDadosPerfil(user);
+
+        // Estatísticas escondidas → zerar campos visíveis para qualquer pessoa (incluindo amigos)
+        if (cfg.mostrarEstatisticas === false) {
+            userView.score = 0;
+            userView.gamesPlayed = 0;
+            userView.correctAnswers = 0;
+            userView.wrongAnswers = 0;
+            userView.accuracy = 0;
+            userView.errorRate = 0;
+            userView.playTimeFormatted = "—";
+            userView.bestStreak = 0;
+            userView.avgCorrectPerGame = 0;
+            userView.avgTimePerGame = 0;
+            userView.level = 1;
+            userView.lastPlayed = "—";
+            wordStats.values = [0, 0, 0, 0];
+        }
 
         res.render("perfil", {
             user: userView,

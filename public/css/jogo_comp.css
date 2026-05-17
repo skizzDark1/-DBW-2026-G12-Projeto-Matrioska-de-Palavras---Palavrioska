@@ -187,7 +187,7 @@ body.jogo-bloqueado .acoes button {
 .palavra-principal-box {
     min-width: 360px;
     padding: 18px 38px;
-    background: #b884d5;
+    background: var(--cor-utilizador, #b884d5);
     border-radius: 4px;
     text-align: center;
 }
@@ -254,7 +254,7 @@ body.jogo-bloqueado .acoes button {
 
 .sidebar-ranking {
     width: 260px;
-    min-height: 515px;
+    min-height: 520px;
     background: #ececec;
     border-radius: 6px;
     box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
@@ -350,4 +350,52 @@ body.jogo-bloqueado .acoes button {
     font-size: 46px;
     color: #000;
     box-sizing: border-box;
+}
+.sidebar-coluna {
+    display: flex;
+    flex-direction: column;
+    margin-left: -225px;
+}
+
+.sidebar-coluna .sidebar-ranking {
+    margin-left: 0;
+}
+
+.codigo-sala-box {
+    background: #ececec;
+    border: 2px dashed #8a4cb8;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+    user-select: none;
+}
+
+.codigo-sala-box:hover {
+    background: #fff;
+    transform: translateY(-1px);
+}
+
+.codigo-sala-label {
+    font-size: 11px;
+    color: #6f5775;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+.codigo-sala-valor {
+    font-size: 26px;
+    font-weight: 700;
+    color: #8a4cb8;
+    letter-spacing: 2px;
+    margin: 4px 0;
+    font-family: "Poppins", monospace;
+}
+
+.codigo-sala-dica {
+    font-size: 11px;
+    color: #999;
 }

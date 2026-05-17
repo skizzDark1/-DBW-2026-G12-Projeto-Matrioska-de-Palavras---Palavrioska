@@ -15,7 +15,8 @@
         data-codigo-sala="<%= codigoSala || '' %>"
         data-jogador="<%= jogadorNome || (user && user.username) || 'Jogador' %>"
         data-tipo="<%= tipo || 'singleplayer' %>"
-        data-user-id="<%= (user && user.id) || '' %>">
+        data-user-id="<%= (user && user.id) || '' %>"
+        data-musica="<%= (user && user.configuracoes && user.configuracoes.musicaJogo === false) ? 'off' : 'on' %>">
 
 <%- include('menu_bar')%>
 
@@ -32,9 +33,18 @@
     <main class="game-layout <%= tipo === 'multiplayer' ? 'is-multiplayer' : 'is-singleplayer' %>">
 
         <% if (tipo === "multiplayer") { %>
-            <aside class="sidebar-ranking">
-                <div id="placar"></div>
-            </aside>
+            <div class="sidebar-coluna">
+                <aside class="sidebar-ranking">
+                    <div id="placar"></div>
+                </aside>
+                <% if (codigoSala) { %>
+                    <div class="codigo-sala-box" onclick="copiarCodigoSala()" title="Clica para copiar">
+                        <div class="codigo-sala-label">Código da sala</div>
+                        <div class="codigo-sala-valor" id="codigo-sala-texto"><%= codigoSala %></div>
+                        <div class="codigo-sala-dica" id="codigo-sala-dica">Clica para copiar</div>
+                    </div>
+                <% } %>
+            </div>
         <% } %>
 
         <section class="game-column">

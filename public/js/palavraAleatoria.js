@@ -72,6 +72,33 @@ function verificarPalavra() {
     input.value = "";
 }
 
+// --- Som ao acertar uma palavra (controlado pela config musicaJogo) -------
+
+const musicaLigada = document.body.dataset.musica !== "off";
+let audioCtx = null;
+
+function tocarBeepValida() {
+    if (!musicaLigada) return;
+    try {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.22);
+    } catch (e) {
+        // Web Audio pode falhar no primeiro tick antes de interação — ignora
+    }
+}
+
 socket.on("resultado_verificacao", (dados) => {
     console.log("Resultado:", dados);
 
@@ -79,6 +106,7 @@ socket.on("resultado_verificacao", (dados) => {
 
     if (dados.valida) {
         colocarPalavra(dados.palavraJogador);
+        tocarBeepValida();
 
         if (mensagem) {
             const nome = dados.nomeJogador || "Jogador";
@@ -141,6 +169,7 @@ function renderPlacar(estado) {
 
     const pontuacoes = estado.pontuacoes || {};
     const nomesJogadores = estado.nomesJogadores || {};
+    const coresJogadores = estado.coresJogadores || {};
 
     const ranking = Object.entries(pontuacoes)
         .map(([socketId, pontos]) => ({
@@ -158,7 +187,7 @@ function renderPlacar(estado) {
             : `jogador-${index + 1}`;
 
         const nomeMostrado = jogador.socketId === meuSocketId ? "Você" : jogador.nome;
-        const cor = obterCorRanking(jogador.socketId, index);
+        const cor = obterCorRanking(jogador.socketId, index, coresJogadores);
 
         return `
                     <div class="ranking-item ${classeCor}">
@@ -169,8 +198,8 @@ function renderPlacar(estado) {
                         </svg>
 
                         <div class="ranking-info">
-                            <div class="ranking-nome">${nomeMostrado}</div>
-                            <div class="ranking-pontos">${jogador.pontos} pts</div>
+                            <div class="ranking-nome" style="color: ${cor};">${nomeMostrado}</div>
+                            <div class="ranking-pontos" style="color: ${cor};">${jogador.pontos} pts</div>
                         </div>
                     </div>
                 `;
@@ -185,7 +214,12 @@ function renderPlacar(estado) {
     }
 }
 
-function obterCorRanking(socketId, index) {
+function obterCorRanking(socketId, index, coresJogadores) {
+    // Se o jogador tem cor favorita ativa, usa-a — independentemente da posição
+    if (coresJogadores && coresJogadores[socketId]) {
+        return coresJogadores[socketId];
+    }
+
     if (socketId === meuSocketId) return "#8b4bbb";
 
     const cores = [
@@ -243,4 +277,42 @@ function mostrarPopupFimJogo(estado) {
     }
 
     popup.classList.remove("hidden");
+}
+
+// Copiar o código da sala para a clipboard
+function copiarCodigoSala() {
+    const el = document.getElementById("codigo-sala-texto");
+    const dica = document.getElementById("codigo-sala-dica");
+    if (!el || !dica) return;
+
+    const codigo = el.textContent.trim();
+    if (!codigo) return;
+
+    const reset = () => {
+        setTimeout(() => { dica.textContent = "Clica para copiar"; }, 1500);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(codigo).then(() => {
+            dica.textContent = "Copiado!";
+            reset();
+        }).catch(() => {
+            dica.textContent = "Erro ao copiar";
+            reset();
+        });
+    } else {
+        // Fallback para browsers antigos
+        const aux = document.createElement("textarea");
+        aux.value = codigo;
+        document.body.appendChild(aux);
+        aux.select();
+        try {
+            document.execCommand("copy");
+            dica.textContent = "Copiado!";
+        } catch {
+            dica.textContent = "Erro ao copiar";
+        }
+        document.body.removeChild(aux);
+        reset();
+    }
 }

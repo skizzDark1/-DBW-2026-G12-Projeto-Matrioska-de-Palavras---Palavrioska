@@ -36,6 +36,7 @@ async function criarSala(config = {}) {
         palavrasUsadasPorJogador: {},        // {socketId: [...]} (modo clássico)
         jogadores: [],
         nomesJogadores: {},
+        coresJogadores: {},
         userIds: {},
         pontuacoes: {},
         estatisticasJogadores: {},
@@ -158,6 +159,15 @@ async function entrarNaSala(io, socket, payload) {
     }
 
     sala.nomesJogadores[socket.id] = nomeJogador;
+
+    // Capturar cor favorita do utilizador (se ativa na sessão)
+    const sessUser = socket.request?.session?.user;
+    const cfg = sessUser?.configuracoes;
+    if (cfg && cfg.corFavoritaAtiva && /^#[0-9a-fA-F]{6}$/.test(cfg.corFavorita || "")) {
+        sala.coresJogadores[socket.id] = cfg.corFavorita;
+    } else {
+        delete sala.coresJogadores[socket.id];
+    }
 
     // Associar socket → utilizador autenticado (para gravar estatísticas no fim do jogo)
     const userId = payload?.userId
@@ -299,6 +309,7 @@ function sairDaSala(io, socket) {
     sala.jogadores = sala.jogadores.filter(id => id !== socket.id);
     delete sala.pontuacoes[socket.id];
     delete sala.nomesJogadores[socket.id];
+    delete sala.coresJogadores[socket.id];
     delete sala.palavrasUsadasPorJogador[socket.id];
 
     if (sala.jogadores.length === 0) {
@@ -367,6 +378,7 @@ function salaPublica(sala) {
         palavrasUsadasPorJogador: sala.palavrasUsadasPorJogador,
         jogadores: sala.jogadores,
         nomesJogadores: sala.nomesJogadores,
+        coresJogadores: sala.coresJogadores,
         pontuacoes: sala.pontuacoes,
         tempoRestante: sala.tempoRestante,
         ativa: sala.ativa

@@ -1,8 +1,3 @@
-// controllers/palavras.js
-//
-// Usa o pacote words-pt (lista expandida da Universidade do Minho) — inclui
-// plurais, femininos, conjugações verbais, etc. já pré-computados.
-// Lookup é O(1) num Set, sem bloquear o event loop.
 
 const wordsPt = require("words-pt");
 
